@@ -134,7 +134,7 @@
           "public"
         ],
         "summary": "Get User Followers",
-        "description": "A page of the user's followers. ``list_hidden`` is true when a public\naccount hides its follower list. Instagram fixes the page at ~25 (not tunable). Note: for\nbusiness accounts Instagram caps pagination depth, so the full list may not\nbe reachable.",
+        "description": "A page of the user's followers. ``list_hidden`` is true when a public\naccount hides its follower list. Instagram fixes the page at ~25 (not tunable). Note: for\nbusiness accounts Instagram caps pagination depth, so the full list may not\nbe reachable. For chronological (newest-first) follower/following access,\ncontact us on Telegram (https://t.me/herascrape_support_bot) or at\nsupport@herascrape.com.",
         "operationId": "get_user_followers_users__user_id__followers_get",
         "parameters": [
           {
@@ -213,7 +213,7 @@
           "public"
         ],
         "summary": "Get User Following",
-        "description": "A page of the accounts this user follows. ``list_hidden`` is true when a\npublic account hides its following list. Instagram fixes the page at ~25 (the page\nsize is not tunable); send the header ``X-Type: chronological`` for the\nnewest-first list, which Instagram serves ~200 per page. ``query`` searches\nthe list by username or name instead; a search returns at most a few pages\nand ignores ``X-Type``.",
+        "description": "A page of the accounts this user follows. ``list_hidden`` is true when a\npublic account hides its following list. Instagram fixes the page at ~25 (the page\nsize is not tunable). ``query`` searches the list by username or name\ninstead; a search returns at most a few pages. For chronological\n(newest-first) follower/following access, contact us on Telegram\n(https://t.me/herascrape_support_bot) or at support@herascrape.com.",
         "operationId": "get_user_following_users__user_id__following_get",
         "parameters": [
           {

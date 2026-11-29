@@ -34,7 +34,9 @@ class SyncEndpoints(BaseSyncClient):
         """A page of the user's followers. ``list_hidden`` is true when a public
         account hides its follower list. Instagram fixes the page at ~25 (not
         tunable). Note: for business accounts Instagram caps pagination
-        depth, so the full list may not be reachable.
+        depth, so the full list may not be reachable. For chronological
+        (newest-first) follower/following access, contact us on Telegram
+        (https://t.me/herascrape_support_bot) or at support@herascrape.com.
 
         ``GET /users/{user_id}/followers``
         """
@@ -63,10 +65,11 @@ class SyncEndpoints(BaseSyncClient):
     ) -> Any:
         """A page of the accounts this user follows. ``list_hidden`` is true
         when a public account hides its following list. Instagram fixes the
-        page at ~25 (the page size is not tunable); send the header ``X-Type:
-        chronological`` for the newest-first list, which Instagram serves
-        ~200 per page. ``query`` searches the list by username or name
-        instead; a search returns at most a few pages and ignores ``X-Type``.
+        page at ~25 (the page size is not tunable). ``query`` searches the
+        list by username or name instead; a search returns at most a few
+        pages. For chronological (newest-first) follower/following access,
+        contact us on Telegram (https://t.me/herascrape_support_bot) or at
+        support@herascrape.com.
 
         ``GET /users/{user_id}/following``
         """
