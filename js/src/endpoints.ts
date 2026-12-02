@@ -241,6 +241,13 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  postInsights(opts: { postId: string }): Promise<Record<string, unknown>> {
+    return this.request({
+      method: "get",
+      path: `/posts/${opts.postId}/insights`,
+    });
+  }
+
   commentReplies(opts: {
     commentId: string;
     mediaId: string;

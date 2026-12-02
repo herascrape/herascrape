@@ -389,6 +389,7 @@ that walks every page lazily. `user_posts` and `post_comments` page by hand (see
 | `post_comments` | `postComments` | `/posts/{post_id}/comments` | Comments | |
 | `post_likers` | `postLikers` | `/posts/{post_id}/likers` | Users who liked the post | |
 | `post_likers_all` | `postLikersAll` | `/posts/{post_id}/likers/all` | Every liker, up to ~1-2k, in one call | |
+| `post_insights` | `postInsights` | `/posts/{post_id}/insights` | Insight object: counts, `ad_media` for boosted posts | |
 | `post_counts` | `postCounts` | `/posts/counts` | Comment, like and play counts for up to 20 posts in one call | |
 | `comment_replies` | `commentReplies` | `/comments/{comment_id}/replies` | Replies to a comment | yes |
 | `comment_likers` | `commentLikers` | `/comments/{comment_id}/likers` | Users who liked a comment | |

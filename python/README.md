@@ -167,7 +167,7 @@ All 44 endpoints are `GET`s. The full table with paths is in the
 | Group | Methods |
 | --- | --- |
 | Users | `user_by_username`, `user`, `user_followers`, `user_following`, `user_posts`, `user_reels`, `user_tagged`, `user_stories`, `user_highlights`, `user_reposts`, `user_about`, `user_similar` |
-| Posts and comments | `post`, `post_comments`, `post_likers`, `post_likers_all`, `post_counts`, `comment_replies`, `comment_likers` |
+| Posts and comments | `post`, `post_comments`, `post_likers`, `post_likers_all`, `post_insights`, `post_counts`, `comment_replies`, `comment_likers` |
 | Search | `search_users`, `search_hashtags`, `search_audio`, `search_top`, `search_places` |
 | Hashtags | `hashtag`, `hashtag_top`, `hashtag_recent`, `hashtag_reels` |
 | Locations | `location`, `location_top`, `location_recent` |

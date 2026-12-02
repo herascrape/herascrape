@@ -298,6 +298,19 @@ class SyncEndpoints(BaseSyncClient):
         """
         return self._request(method="get", path=f"/posts/{post_id}/likers/all")
 
+    def post_insights(self, post_id: str) -> Any:
+        """Insight fields for a post: ``like_count``, ``comment_count``, media
+        type, creation time and ``ad_media``, which is set when the post has
+        run as a boosted ad and ``null`` otherwise. Owner-only metrics such
+        as ``save_count`` and ``inline_insights_node`` are always ``null``.
+
+        ``post_id`` accepts the shortcode, the bare ``media_id`` or the
+        composite ``<media_id>_<owner_id>`` pk.
+
+        ``GET /posts/{post_id}/insights``
+        """
+        return self._request(method="get", path=f"/posts/{post_id}/insights")
+
     def comment_replies(
         self, comment_id: str, *, media_id: str, cursor: str | None = None
     ) -> Any:

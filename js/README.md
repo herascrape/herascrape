@@ -156,7 +156,7 @@ matching `iter*` async iterator.
 | Group | Methods |
 | --- | --- |
 | Users | `userByUsername`, `user`, `userFollowers`, `userFollowing`, `userPosts`, `userReels`, `userTagged`, `userStories`, `userHighlights`, `userReposts`, `userAbout`, `userSimilar` |
-| Posts and comments | `post`, `postComments`, `postLikers`, `postLikersAll`, `postCounts`, `commentReplies`, `commentLikers` |
+| Posts and comments | `post`, `postComments`, `postLikers`, `postLikersAll`, `postInsights`, `postCounts`, `commentReplies`, `commentLikers` |
 | Search | `searchUsers`, `searchHashtags`, `searchAudio`, `searchTop`, `searchPlaces` |
 | Hashtags | `hashtag`, `hashtagTop`, `hashtagRecent`, `hashtagReels` |
 | Locations | `location`, `locationTop`, `locationRecent` |

@@ -22,6 +22,7 @@ PATH_METHOD_NAMES: dict[str, str] = {
     "/posts/{post_id}/comments": "post_comments",
     "/posts/{post_id}/likers": "post_likers",
     "/posts/{post_id}/likers/all": "post_likers_all",
+    "/posts/{post_id}/insights": "post_insights",
     "/comments/{comment_id}/replies": "comment_replies",
     "/comments/{comment_id}/likers": "comment_likers",
     "/search/users": "search_users",

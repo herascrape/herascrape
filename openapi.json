@@ -1290,6 +1290,66 @@
         }
       }
     },
+    "/posts/{post_id}/insights": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Post Insights",
+        "description": "Insight fields for a post: ``like_count``, ``comment_count``, media\ntype, creation time and ``ad_media``, which is set when the post has run\nas a boosted ad and ``null`` otherwise. Owner-only metrics such as\n``save_count`` and ``inline_insights_node`` are always ``null``.\n\n``post_id`` accepts the shortcode, the bare ``media_id`` or the composite\n``<media_id>_<owner_id>`` pk.",
+        "operationId": "get_post_insights_posts__post_id__insights_get",
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "title": "Response Get Post Insights Posts  Post Id  Insights Get"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/comments/{comment_id}/replies": {
       "get": {
         "tags": [
