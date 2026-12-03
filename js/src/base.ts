@@ -112,12 +112,25 @@ async function responseData(
   response: Response,
 ): Promise<Record<string, unknown>> {
   if (response.ok) {
-    return unwrap(await response.json());
+    let payload: unknown;
+    try {
+      payload = await response.json();
+    } catch (exc) {
+      if (exc instanceof SyntaxError) throw exc;
+      throw transportFailure(exc);
+    }
+    return unwrap(payload);
+  }
+  let body: string;
+  try {
+    body = await response.text();
+  } catch (exc) {
+    throw transportFailure(exc);
   }
   throw parseError({
     statusCode: response.status,
     headers: response.headers,
-    body: await response.text(),
+    body,
   });
 }
 
