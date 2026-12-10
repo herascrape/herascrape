@@ -1238,7 +1238,7 @@
           "public"
         ],
         "summary": "Get Post Likers All",
-        "description": "Every account that liked a post \u2014 the full chronological list (up to\n~1-2k), not the ranked ~100 of ``/posts/{id}/likers``. One call, no\npagination; Instagram sets the mega-post ceiling itself. For the post's\ntotal like *count*, read the post (``/posts/{id}``, ``like_count``) \u2014\nInstagram does not include a total in the likers payload.",
+        "description": "Accounts that liked a post, in one call with no cursor. Instagram\nreturns at most about 100 accounts per post, up to about 200 on some\nposts, and at least as many as ``/posts/{id}/likers``. ``user_count`` is\nthe post's like count. ``truncated`` is ``true`` when the list is partial\n(``user_count`` clearly above the number of items), ``false`` when it is\ncomplete, and ``null`` when the post hides its like count: the response\nthen carries ``disclaimer_text`` and ``user_count`` is not the real\ntotal.",
         "operationId": "get_post_likers_all_posts__post_id__likers_all_get",
         "parameters": [
           {

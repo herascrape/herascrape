@@ -1,6 +1,6 @@
 {
   "name": "herascrape",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Official TypeScript/JavaScript client for the herascrape Instagram API.",
   "license": "MIT",
   "author": "herascrape",

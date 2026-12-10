@@ -287,12 +287,14 @@ class SyncEndpoints(BaseSyncClient):
         return self._request(method="get", path=f"/posts/{post_id}/likers")
 
     def post_likers_all(self, post_id: str) -> Any:
-        """Every account that liked a post — the full chronological list (up to
-        ~1-2k), not the ranked ~100 of ``/posts/{id}/likers``. One call, no
-        pagination; Instagram sets the mega-post ceiling itself. For the
-        post's total like *count*, read the post (``/posts/{id}``,
-        ``like_count``) — Instagram does not include a total in the likers
-        payload.
+        """Accounts that liked a post, in one call with no cursor. Instagram
+        returns at most about 100 accounts per post, up to about 200 on some
+        posts, and at least as many as ``/posts/{id}/likers``. ``user_count``
+        is the post's like count. ``truncated`` is ``true`` when the list is
+        partial (``user_count`` clearly above the number of items), ``false``
+        when it is complete, and ``null`` when the post hides its like count:
+        the response then carries ``disclaimer_text`` and ``user_count`` is
+        not the real total.
 
         ``GET /posts/{post_id}/likers/all``
         """
