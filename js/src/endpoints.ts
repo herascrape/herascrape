@@ -113,6 +113,30 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  userLongform(opts: {
+    userId: string;
+    cursor?: string;
+  }): Promise<Record<string, unknown>> {
+    return this.request({
+      method: "get",
+      path: `/users/${opts.userId}/longform`,
+      searchParams: {
+        cursor: opts.cursor,
+      },
+    });
+  }
+
+  iterUserLongform(opts: {
+    userId: string;
+    maxItems?: number | null;
+  }): AsyncIterable<Record<string, unknown>> {
+    const fetchPage = (
+      cursor: string | undefined,
+    ): Promise<Record<string, unknown>> =>
+      this.userLongform({ userId: opts.userId, cursor });
+    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+  }
+
   userTagged(opts: {
     userId: string;
     cursor?: string;

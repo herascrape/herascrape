@@ -154,6 +154,32 @@ class AsyncEndpoints(BaseAsyncClient):
 
         return apaginate(fetch, item_key="items", max_items=max_items)
 
+    async def user_longform(
+        self, user_id: str, *, cursor: str | None = None
+    ) -> Any:
+        """A page of the user's long-form "Features" episodes from the dedicated
+        profile Features tab — its own endpoint, separate from the grid
+        (``/posts``) and reels (``/reels``). Page with the opaque
+        ``next_cursor`` from the previous response.
+
+        ``GET /users/{user_id}/longform``
+        """
+        return await self._request(
+            method="get",
+            path=f"/users/{user_id}/longform",
+            params={"cursor": cursor},
+        )
+
+    def iter_user_longform(
+        self, user_id: str, *, max_items: int | None = None
+    ) -> AsyncIterator[Any]:
+        """Lazily yield items from every page of ``user_longform``."""
+
+        async def fetch(cursor: str | None) -> Page:
+            return await self.user_longform(user_id, cursor=cursor)
+
+        return apaginate(fetch, item_key="items", max_items=max_items)
+
     async def user_tagged(
         self, user_id: str, *, cursor: str | None = None
     ) -> Any:

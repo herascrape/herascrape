@@ -1,4 +1,4 @@
-"""Authoritative OpenAPI path to public method-name map (44 GET endpoints).
+"""Authoritative OpenAPI path to public method-name map (46 GET endpoints).
 
 Hand-maintained public surface, consumed by ``generate.py``. Keep in sync
 with ``openapi.json``; the generator asserts full coverage.
@@ -11,6 +11,7 @@ PATH_METHOD_NAMES: dict[str, str] = {
     "/users/{user_id}/following": "user_following",
     "/users/{user_id}/posts": "user_posts",
     "/users/{user_id}/reels": "user_reels",
+    "/users/{user_id}/longform": "user_longform",
     "/users/{user_id}/tagged": "user_tagged",
     "/users/{user_id}/stories": "user_stories",
     "/users/{user_id}/highlights": "user_highlights",
