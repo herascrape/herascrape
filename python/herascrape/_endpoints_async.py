@@ -125,10 +125,11 @@ class AsyncEndpoints(BaseAsyncClient):
         cursor: str | None = None,
         sort_by_views: bool | None = None,
     ) -> Any:
-        """A page of the user's reels (clips). With ``x-longform: true`` the
-        response also carries a ``longform`` array of any full-length
-        "Features" episodes whose trailer clip is on the Reels tab (not the
-        feed grid).
+        """A page of the user's reels (clips). The response also carries a
+        ``longform`` array of any full-length "Features" episodes whose
+        trailer clip is on the Reels tab (not the feed grid). For the full
+        Features tab, use the dedicated ``/users/{user_id}/longform``
+        endpoint.
 
         ``GET /users/{user_id}/reels``
         """

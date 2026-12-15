@@ -404,7 +404,7 @@
           "public"
         ],
         "summary": "Get User Reels",
-        "description": "A page of the user's reels (clips). With ``x-longform: true`` the response\nalso carries a ``longform`` array of any full-length \"Features\" episodes\nwhose trailer clip is on the Reels tab (not the feed grid).",
+        "description": "A page of the user's reels (clips). The response also carries a\n``longform`` array of any full-length \"Features\" episodes whose trailer clip\nis on the Reels tab (not the feed grid). For the full Features tab, use the\ndedicated ``/users/{user_id}/longform`` endpoint.",
         "operationId": "get_user_reels_users__user_id__reels_get",
         "parameters": [
           {
