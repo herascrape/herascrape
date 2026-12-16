@@ -7,7 +7,8 @@ Item = dict[str, Any]
 
 def _next_cursor(page: Page) -> str | None:
     """Cursor for the following page, or None when the walk is over."""
-    next_cursor = page["next_cursor"]
+    raw = page.get("next_cursor")
+    next_cursor = raw if isinstance(raw, str) and raw else None
     has_more = page.get("has_more", next_cursor is not None)
     return next_cursor if has_more else None
 
@@ -23,11 +24,13 @@ def paginate(
     cursor: str | None = None
     while max_items is None or yielded < max_items:
         page = fetch_page(cursor)
-        for item in page[item_key]:
-            yield item
-            yielded += 1
-            if max_items is not None and yielded >= max_items:
-                return
+        items = page.get(item_key)
+        if items:
+            for item in items:
+                yield item
+                yielded += 1
+                if max_items is not None and yielded >= max_items:
+                    return
         cursor = _next_cursor(page)
         if cursor is None:
             return
@@ -44,11 +47,13 @@ async def apaginate(
     cursor: str | None = None
     while max_items is None or yielded < max_items:
         page = await fetch_page(cursor)
-        for item in page[item_key]:
-            yield item
-            yielded += 1
-            if max_items is not None and yielded >= max_items:
-                return
+        items = page.get(item_key)
+        if items:
+            for item in items:
+                yield item
+                yielded += 1
+                if max_items is not None and yielded >= max_items:
+                    return
         cursor = _next_cursor(page)
         if cursor is None:
             return

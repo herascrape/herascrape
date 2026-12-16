@@ -5,7 +5,7 @@ export type FetchPage = (cursor: string | undefined) => Promise<Page>;
 
 function nextCursor(page: Page): string | null {
   const raw = page["next_cursor"];
-  const cursor = typeof raw === "string" ? raw : null;
+  const cursor = typeof raw === "string" && raw !== "" ? raw : null;
   const hasMore =
     "has_more" in page ? Boolean(page["has_more"]) : cursor !== null;
   return hasMore ? cursor : null;
