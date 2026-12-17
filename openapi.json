@@ -20,6 +20,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "pattern": "^[a-zA-Z0-9_.]{1,30}$",
               "title": "Username"
             }
           }
@@ -81,10 +82,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           }
         ],
         "responses": {
@@ -144,10 +146,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           },
           {
             "name": "cursor",
@@ -223,10 +226,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           },
           {
             "name": "cursor",
@@ -321,10 +325,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           },
           {
             "name": "cursor",
@@ -414,10 +419,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           },
           {
             "name": "cursor",
@@ -507,10 +513,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           },
           {
             "name": "cursor",
@@ -586,10 +593,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           },
           {
             "name": "cursor",
@@ -665,10 +673,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           }
         ],
         "responses": {
@@ -716,7 +725,7 @@
           "public"
         ],
         "summary": "Get User Highlights",
-        "description": "The profile's highlight reels (tray). The whole tray comes in one\nrequest \u2014 Instagram does not paginate it, so ``has_more`` is always false\nand there is no cursor.",
+        "description": "A page of the profile's highlight reels (tray), up to 10 at a time.",
         "operationId": "get_user_highlights_users__user_id__highlights_get",
         "parameters": [
           {
@@ -726,10 +735,29 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque pagination cursor from a previous next_cursor",
+              "title": "Cursor"
+            },
+            "description": "Opaque pagination cursor from a previous next_cursor"
           }
         ],
         "responses": {
@@ -787,10 +815,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           },
           {
             "name": "cursor",
@@ -866,10 +895,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           }
         ],
         "responses": {
@@ -929,10 +959,11 @@
             "schema": {
               "type": "string",
               "pattern": "^\\d+$",
-              "description": "Numeric Instagram user id (pk)",
+              "description": "Numeric Instagram user id (pk), up to 14 digits",
+              "maxLength": 14,
               "title": "User Id"
             },
-            "description": "Numeric Instagram user id (pk)"
+            "description": "Numeric Instagram user id (pk), up to 14 digits"
           },
           {
             "name": "expand",
@@ -2201,7 +2232,7 @@
           "public"
         ],
         "summary": "Get Hashtag Top",
-        "description": "Top media for a hashtag.",
+        "description": "Top media for a single hashtag. Use /search/top for phrases.",
         "operationId": "get_hashtag_top_hashtags__name__top_get",
         "parameters": [
           {

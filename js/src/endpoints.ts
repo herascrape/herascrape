@@ -168,11 +168,28 @@ export class Endpoints extends BaseClient {
     });
   }
 
-  userHighlights(opts: { userId: string }): Promise<Record<string, unknown>> {
+  userHighlights(opts: {
+    userId: string;
+    cursor?: string;
+  }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
       path: `/users/${opts.userId}/highlights`,
+      searchParams: {
+        cursor: opts.cursor,
+      },
     });
+  }
+
+  iterUserHighlights(opts: {
+    userId: string;
+    maxItems?: number | null;
+  }): AsyncIterable<Record<string, unknown>> {
+    const fetchPage = (
+      cursor: string | undefined,
+    ): Promise<Record<string, unknown>> =>
+      this.userHighlights({ userId: opts.userId, cursor });
+    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
   userReposts(opts: {

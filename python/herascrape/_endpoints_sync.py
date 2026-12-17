@@ -202,14 +202,28 @@ class SyncEndpoints(BaseSyncClient):
         """
         return self._request(method="get", path=f"/users/{user_id}/stories")
 
-    def user_highlights(self, user_id: str) -> Any:
-        """The profile's highlight reels (tray). The whole tray comes in one
-        request — Instagram does not paginate it, so ``has_more`` is always
-        false and there is no cursor.
+    def user_highlights(
+        self, user_id: str, *, cursor: str | None = None
+    ) -> Any:
+        """A page of the profile's highlight reels (tray), up to 10 at a time.
 
         ``GET /users/{user_id}/highlights``
         """
-        return self._request(method="get", path=f"/users/{user_id}/highlights")
+        return self._request(
+            method="get",
+            path=f"/users/{user_id}/highlights",
+            params={"cursor": cursor},
+        )
+
+    def iter_user_highlights(
+        self, user_id: str, *, max_items: int | None = None
+    ) -> Iterator[Any]:
+        """Lazily yield items from every page of ``user_highlights``."""
+
+        def fetch(cursor: str | None) -> Page:
+            return self.user_highlights(user_id, cursor=cursor)
+
+        return paginate(fetch, item_key="items", max_items=max_items)
 
     def user_reposts(self, user_id: str, *, cursor: str | None = None) -> Any:
         """A page of the media this user has reposted.
@@ -629,7 +643,7 @@ class SyncEndpoints(BaseSyncClient):
         return self._request(method="get", path=f"/hashtags/{name}")
 
     def hashtag_top(self, name: str, *, cursor: str | None = None) -> Any:
-        """Top media for a hashtag.
+        """Top media for a single hashtag. Use /search/top for phrases.
 
         ``GET /hashtags/{name}/top``
         """
