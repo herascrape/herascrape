@@ -60,7 +60,7 @@ def test_name_map_covers_all_paths():
 def test_generated_sync_has_user_followers_signature():
     sig = _nows(_sync_source())
     assert (
-        "defuser_followers(self,user_id:str,*,cursor:str|None=None)->Record:"
+        "defuser_followers(self,user_id:str,*,cursor:str|None=None)->records.FollowList:"
         in sig
     )
 
@@ -121,15 +121,20 @@ def test_async_mixin_structure():
     src = _nows(_async_source())
     assert (
         "asyncdefuser_followers(self,user_id:str,*,cursor:str|None=None)"
-        "->Record:" in src
+        "->records.FollowList:" in src
     )
     assert "defiter_user_followers(" in src
-    assert "->AsyncIterator[Record]:" in src
+    assert "->AsyncIterator[records.User]:" in src
 
 
 def test_regen_is_clean(tmp_path: Path):
     generate.generate(out_dir=tmp_path)
-    for name in ("types.py", "_endpoints_sync.py", "_endpoints_async.py"):
+    for name in (
+        "types.py",
+        "_endpoints_sync.py",
+        "_endpoints_async.py",
+        "records.py",
+    ):
         got = (tmp_path / name).read_text()
         want = (_PKG / name).read_text()
         assert got == want, f"{name} differs from a fresh regeneration"
@@ -139,7 +144,7 @@ def test_emits_ts_endpoints():
     src = _nows(_ts_endpoints())
     assert (
         "userFollowers(opts:{userId:string;cursor?:string;}):"
-        "Promise<Record<string,unknown>>" in src
+        "Promise<records.FollowList>" in src
     )
     assert "iterUserFollowers(opts:{" in src
 

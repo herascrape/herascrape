@@ -44,6 +44,7 @@ import { Client } from "herascrape";
 const client = new Client();
 const users = await client.instagram.searchUsers({ query: "travel" });
 const post = await client.tiktokWeb.getPost({ id: "7340000000000000000" });
+const duration = post.itemInfo.itemStruct.video?.duration;
 ```
 
 Pass `docBased: true` to `getPost` for page-based detail.

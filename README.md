@@ -57,6 +57,8 @@ from herascrape import Client
 with Client() as client:
     users = client.instagram.search_users(query="travel")
     post = client.tiktok_web.get_post(id="7340000000000000000")
+    video = post["itemInfo"]["itemStruct"].get("video")
+    duration = video.get("duration") if video else None
     comments = client.tiktok_web.get_comments(id="7340000000000000000", region="BR")
 ```
 
@@ -69,6 +71,7 @@ import { Client } from "herascrape";
 const client = new Client();
 const users = await client.instagram.searchUsers({ query: "travel" });
 const post = await client.tiktokWeb.getPost({ id: "7340000000000000000" });
+const duration = post.itemInfo.itemStruct.video?.duration;
 ```
 
 Pass `docBased: true` to `getPost` for page-based detail.

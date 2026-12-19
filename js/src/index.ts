@@ -1,4 +1,4 @@
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 
 export { Client } from "./client";
 export type { ClientOptions } from "./base";
@@ -25,4 +25,5 @@ export {
   ValidationError,
 } from "./errors";
 
-export type { SearchUsers } from "./types";
+export type * as records from "./records";
+export type { SearchUsers } from "./records";

@@ -3,12 +3,12 @@
 import uuid
 from collections.abc import Callable, Iterator
 from copy import copy
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
-from . import web
+from . import records, web
 from ._base import BaseSyncClient
 from ._pagination import Page, paginate
-from .records import Record, SearchUsers
+from .records import Record
 from .types import BalanceResponse, MediaIdResolution
 
 
@@ -361,14 +361,14 @@ class SyncEndpoints(BaseSyncClient):
         """TikTok Web operations using this client."""
         return TikTokWeb(request=self._request)
 
-    def user_by_username(self, username: str) -> Record:
+    def user_by_username(self, username: str) -> records.User:
         """Full profile by username, in one request.
 
         ``GET /users/username/{username}``
         """
         return self._request(method="get", path=f"/users/username/{username}")
 
-    def user(self, user_id: str) -> Record:
+    def user(self, user_id: str) -> records.User:
         """Full profile by numeric id.
 
         ``GET /users/{user_id}``
@@ -377,7 +377,7 @@ class SyncEndpoints(BaseSyncClient):
 
     def user_followers(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.FollowList:
         """A page of the user's followers. ``list_hidden`` is true when a public
         account hides its follower list. Instagram fixes the page at ~25 (not
         tunable). Note: for business accounts Instagram caps pagination
@@ -395,13 +395,16 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_user_followers(
         self, user_id: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.User]:
         """Lazily yield items from every page of ``user_followers``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.user_followers(user_id, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.User],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def user_following(
         self,
@@ -409,7 +412,7 @@ class SyncEndpoints(BaseSyncClient):
         *,
         cursor: str | None = None,
         query: str | None = None,
-    ) -> Record:
+    ) -> records.FollowList:
         """A page of the accounts this user follows. ``list_hidden`` is true
         when a public account hides its following list. Instagram fixes the
         page at ~25 (the page size is not tunable). ``query`` searches the
@@ -432,13 +435,16 @@ class SyncEndpoints(BaseSyncClient):
         *,
         query: str | None = None,
         max_items: int | None = None,
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.User]:
         """Lazily yield items from every page of ``user_following``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.user_following(user_id, query=query, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.User],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def user_posts(
         self,
@@ -446,7 +452,7 @@ class SyncEndpoints(BaseSyncClient):
         *,
         cursor: str | None = None,
         flat: bool | None = None,
-    ) -> Record:
+    ) -> records.UserPosts:
         """The profile grid. Page with the opaque ``next_cursor`` from the
         previous response (it carries both the grid cursor and its
         ``max_id``).
@@ -465,7 +471,7 @@ class SyncEndpoints(BaseSyncClient):
         *,
         cursor: str | None = None,
         sort_by_views: bool | None = None,
-    ) -> Record:
+    ) -> records.Reels:
         """A page of the user's reels (clips). The response also carries a
         ``longform`` array of any full-length "Features" episodes whose
         trailer clip is on the Reels tab (not the feed grid). For the full
@@ -486,7 +492,7 @@ class SyncEndpoints(BaseSyncClient):
         *,
         sort_by_views: bool | None = None,
         max_items: int | None = None,
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Post]:
         """Lazily yield items from every page of ``user_reels``."""
 
         def fetch(cursor: str | None) -> Page:
@@ -494,11 +500,14 @@ class SyncEndpoints(BaseSyncClient):
                 user_id, sort_by_views=sort_by_views, cursor=cursor
             )
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Post],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def user_longform(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """A page of the user's long-form "Features" episodes from the dedicated
         profile Features tab — its own endpoint, separate from the grid
         (``/posts``) and reels (``/reels``). Page with the opaque
@@ -514,15 +523,20 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_user_longform(
         self, user_id: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Post]:
         """Lazily yield items from every page of ``user_longform``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.user_longform(user_id, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Post],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    def user_tagged(self, user_id: str, *, cursor: str | None = None) -> Record:
+    def user_tagged(
+        self, user_id: str, *, cursor: str | None = None
+    ) -> records.Posts:
         """A page of media the user is tagged in.
 
         ``GET /users/{user_id}/tagged``
@@ -535,15 +549,18 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_user_tagged(
         self, user_id: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Post]:
         """Lazily yield items from every page of ``user_tagged``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.user_tagged(user_id, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Post],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    def user_stories(self, user_id: str) -> Record:
+    def user_stories(self, user_id: str) -> records.Stories:
         """The user's currently-active story ``items``, plus ``broadcast`` — the
         live-video object when the user is live, ``None`` otherwise.
 
@@ -553,7 +570,7 @@ class SyncEndpoints(BaseSyncClient):
 
     def user_highlights(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Highlights:
         """A page of the profile's highlight reels (tray), up to 10 at a time.
 
         ``GET /users/{user_id}/highlights``
@@ -566,17 +583,20 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_user_highlights(
         self, user_id: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Highlight]:
         """Lazily yield items from every page of ``user_highlights``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.user_highlights(user_id, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Highlight],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def user_reposts(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """A page of the media this user has reposted.
 
         ``GET /users/{user_id}/reposts``
@@ -589,15 +609,18 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_user_reposts(
         self, user_id: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Post]:
         """Lazily yield items from every page of ``user_reposts``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.user_reposts(user_id, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Post],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    def user_about(self, user_id: str) -> Record:
+    def user_about(self, user_id: str) -> records.About:
         """The "About this account" panel (date joined, former usernames, …),
         parsed from Instagram's Bloks render tree — best-effort text
         extraction.
@@ -608,7 +631,7 @@ class SyncEndpoints(BaseSyncClient):
 
     def user_similar(
         self, user_id: str, *, expand: bool | None = None
-    ) -> Record:
+    ) -> records.Users:
         """Accounts related to a profile: Instagram's "Suggested for you" list,
         as one page. ``expand=true`` returns up to 30 suggestion cards, each
         with the account's recent posts.
@@ -621,7 +644,7 @@ class SyncEndpoints(BaseSyncClient):
             params={"expand": expand},
         )
 
-    def post_counts(self, *, ids: str) -> Record:
+    def post_counts(self, *, ids: str) -> records.Counts:
         """Comment, like and play counts for many posts in one call (up to 20
         ids, one billed request). Basic info only — fetch ``/posts/{id}`` for
         the full object.
@@ -632,7 +655,7 @@ class SyncEndpoints(BaseSyncClient):
             method="get", path="/posts/counts", params={"ids": ids}
         )
 
-    def post(self, post_id: str) -> Record:
+    def post(self, post_id: str) -> records.Post:
         """Fetch a single post.
 
         ``post_id`` accepts the shortcode from the URL (``DQSPu0hE_pP``), the
@@ -652,7 +675,7 @@ class SyncEndpoints(BaseSyncClient):
         sort: str | None = None,
         carousel_media_id: str | None = None,
         carousel_index: int | None = None,
-    ) -> Record:
+    ) -> records.PostComments:
         """Comments on a post. ``post_id`` accepts a shortcode, the bare media
         pk or the composite pk.
 
@@ -670,7 +693,7 @@ class SyncEndpoints(BaseSyncClient):
             },
         )
 
-    def post_likers(self, post_id: str) -> Record:
+    def post_likers(self, post_id: str) -> records.Users:
         """Accounts that liked a post (single capped page — Instagram does not
         paginate likers).
 
@@ -678,7 +701,7 @@ class SyncEndpoints(BaseSyncClient):
         """
         return self._request(method="get", path=f"/posts/{post_id}/likers")
 
-    def post_likers_all(self, post_id: str) -> Record:
+    def post_likers_all(self, post_id: str) -> records.Likers:
         """Accounts that liked a post, in one call with no cursor. Instagram
         returns at most about 100 accounts per post, up to about 200 on some
         posts, and at least as many as ``/posts/{id}/likers``. ``user_count``
@@ -692,7 +715,7 @@ class SyncEndpoints(BaseSyncClient):
         """
         return self._request(method="get", path=f"/posts/{post_id}/likers/all")
 
-    def post_insights(self, post_id: str) -> Record:
+    def post_insights(self, post_id: str) -> records.Insights:
         """Insight fields for a post: ``like_count``, ``comment_count``, media
         type, creation time and ``ad_media``, which is set when the post has
         run as a boosted ad and ``null`` otherwise. Owner-only metrics such
@@ -707,7 +730,7 @@ class SyncEndpoints(BaseSyncClient):
 
     def comment_replies(
         self, comment_id: str, *, media_id: str, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Replies:
         """Threaded replies to a comment, plus the parent ``comment`` object
         (its ``pk`` is ``comment_id``) — so this doubles as "fetch one
         comment by id". Requires the parent ``media_id``. The walk can return
@@ -725,7 +748,7 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_comment_replies(
         self, comment_id: str, *, media_id: str, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Comment]:
         """Lazily yield items from every page of ``comment_replies``."""
 
         def fetch(cursor: str | None) -> Page:
@@ -733,9 +756,12 @@ class SyncEndpoints(BaseSyncClient):
                 comment_id, media_id=media_id, cursor=cursor
             )
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Comment],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    def comment_likers(self, comment_id: str) -> Record:
+    def comment_likers(self, comment_id: str) -> records.Users:
         """Accounts that liked a comment (single page).
 
         ``GET /comments/{comment_id}/likers``
@@ -751,7 +777,7 @@ class SyncEndpoints(BaseSyncClient):
         serp_session_id: str | None = None,
         query: str,
         cursor: str | None = None,
-    ) -> SearchUsers:
+    ) -> records.SearchUsers:
         """Account search. Instagram caps the result depth (~40 accounts) on its
         side; it is not extendable by paging.
 
@@ -779,7 +805,7 @@ class SyncEndpoints(BaseSyncClient):
         serp_session_id: str | None = None,
         query: str,
         max_items: int | None = None,
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.User]:
         """Lazily yield items from every page of ``search_users``."""
         if search_session_id is None:
             search_session_id = _session_id()
@@ -794,7 +820,10 @@ class SyncEndpoints(BaseSyncClient):
                 cursor=cursor,
             )
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.User],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def search_hashtags(
         self,
@@ -803,7 +832,7 @@ class SyncEndpoints(BaseSyncClient):
         serp_session_id: str | None = None,
         query: str,
         cursor: str | None = None,
-    ) -> Record:
+    ) -> records.Hashtags:
         """Hashtag search — the flat ~55-tag set, walked from the typeahead
         SERP.
 
@@ -831,7 +860,7 @@ class SyncEndpoints(BaseSyncClient):
         serp_session_id: str | None = None,
         query: str,
         max_items: int | None = None,
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Hashtag]:
         """Lazily yield items from every page of ``search_hashtags``."""
         if search_session_id is None:
             search_session_id = _session_id()
@@ -846,7 +875,10 @@ class SyncEndpoints(BaseSyncClient):
                 cursor=cursor,
             )
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Hashtag],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def search_reels(self) -> Record:
         """Discontinued (410 Gone): Instagram no longer offers a standalone
@@ -865,7 +897,7 @@ class SyncEndpoints(BaseSyncClient):
         browse_session_id: str | None = None,
         query: str,
         cursor: str | None = None,
-    ) -> Record:
+    ) -> records.Tracks:
         """Music / audio search.
 
         ``GET /search/audio``
@@ -896,7 +928,7 @@ class SyncEndpoints(BaseSyncClient):
         browse_session_id: str | None = None,
         query: str,
         max_items: int | None = None,
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Audio]:
         """Lazily yield items from every page of ``search_audio``."""
         if search_session_id is None:
             search_session_id = _session_id()
@@ -914,7 +946,10 @@ class SyncEndpoints(BaseSyncClient):
                 cursor=cursor,
             )
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Audio],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def search_top(
         self,
@@ -923,7 +958,7 @@ class SyncEndpoints(BaseSyncClient):
         serp_session_id: str | None = None,
         query: str,
         cursor: str | None = None,
-    ) -> Record:
+    ) -> records.SearchTop:
         """Blended top search — heterogeneous result units returned as Instagram
         sends them.
 
@@ -951,7 +986,7 @@ class SyncEndpoints(BaseSyncClient):
         serp_session_id: str | None = None,
         query: str,
         max_items: int | None = None,
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Edge]:
         """Lazily yield items from every page of ``search_top``."""
         if search_session_id is None:
             search_session_id = _session_id()
@@ -966,7 +1001,10 @@ class SyncEndpoints(BaseSyncClient):
                 cursor=cursor,
             )
 
-        return paginate(fetch, item_key="edges", max_items=max_items)
+        return cast(
+            Iterator[records.Edge],
+            paginate(fetch, item_key="edges", max_items=max_items),
+        )
 
     def search_places(
         self,
@@ -974,7 +1012,7 @@ class SyncEndpoints(BaseSyncClient):
         query: str | None = None,
         lat: float | None = None,
         lng: float | None = None,
-    ) -> Record:
+    ) -> records.Places:
         """Venue search. Instagram retired the standalone location-search
         screen, but the capability survives in the composer's place picker,
         which is what this calls. Single page — Instagram returns a
@@ -988,14 +1026,16 @@ class SyncEndpoints(BaseSyncClient):
             params={"query": query, "lat": lat, "lng": lng},
         )
 
-    def hashtag(self, name: str) -> Record:
+    def hashtag(self, name: str) -> records.Hashtag:
         """Hashtag info (post count, trending state).
 
         ``GET /hashtags/{name}``
         """
         return self._request(method="get", path=f"/hashtags/{name}")
 
-    def hashtag_top(self, name: str, *, cursor: str | None = None) -> Record:
+    def hashtag_top(
+        self, name: str, *, cursor: str | None = None
+    ) -> records.Posts:
         """Top media for a single hashtag. Use /search/top for phrases.
 
         ``GET /hashtags/{name}/top``
@@ -1008,13 +1048,16 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_hashtag_top(
         self, name: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Post]:
         """Lazily yield items from every page of ``hashtag_top``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.hashtag_top(name, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Post],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def hashtag_recent(self, name: str) -> Record:
         """Discontinued (410 Gone). Instagram removed the chronological hashtag
@@ -1033,7 +1076,7 @@ class SyncEndpoints(BaseSyncClient):
         """
         return self._request(method="get", path=f"/hashtags/{name}/reels")
 
-    def location(self, location_id: str) -> Record:
+    def location(self, location_id: str) -> records.Location:
         """Location / place metadata (name, category, city, hours).
 
         ``GET /locations/{location_id}``
@@ -1042,7 +1085,7 @@ class SyncEndpoints(BaseSyncClient):
 
     def location_top(
         self, location_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """Top media at a location.
 
         ``GET /locations/{location_id}/top``
@@ -1055,17 +1098,20 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_location_top(
         self, location_id: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Post]:
         """Lazily yield items from every page of ``location_top``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.location_top(location_id, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Post],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def location_recent(
         self, location_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """Most-recent media at a location.
 
         ``GET /locations/{location_id}/recent``
@@ -1078,15 +1124,18 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_location_recent(
         self, location_id: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Post]:
         """Lazily yield items from every page of ``location_recent``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.location_recent(location_id, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Post],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    def highlight(self, highlight_id: str) -> Record:
+    def highlight(self, highlight_id: str) -> records.HighlightMedia:
         """A single highlight reel: its media ``items`` plus the album's own
         metadata under ``highlight`` (title, cover_media, owner, ...).
 
@@ -1094,7 +1143,7 @@ class SyncEndpoints(BaseSyncClient):
         """
         return self._request(method="get", path=f"/highlights/{highlight_id}")
 
-    def story(self, story_id: str) -> Record:
+    def story(self, story_id: str) -> records.Post:
         """A single story by its media pk, while it is live.
 
         ``story_id`` accepts the bare media pk, the shortcode, or the
@@ -1108,7 +1157,7 @@ class SyncEndpoints(BaseSyncClient):
 
     def story_template(
         self, template_id: str, *, media_id: str | None = None
-    ) -> Record:
+    ) -> records.StoryTemplate:
         """An Add Yours template: who started it, its text and when.
 
         ``template_id`` is ``story_prompts[].prompt_sticker.id`` on a story.
@@ -1130,7 +1179,7 @@ class SyncEndpoints(BaseSyncClient):
         *,
         media_id: str | None = None,
         cursor: str | None = None,
-    ) -> Record:
+    ) -> records.Users:
         """A page of accounts whose live story (last 24 hours) uses the
         template.
 
@@ -1152,7 +1201,7 @@ class SyncEndpoints(BaseSyncClient):
         *,
         media_id: str | None = None,
         max_items: int | None = None,
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.User]:
         """Lazily yield items from every page of
         ``story_template_participants``."""
 
@@ -1161,11 +1210,14 @@ class SyncEndpoints(BaseSyncClient):
                 template_id, media_id=media_id, cursor=cursor
             )
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.User],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def story_template_stories(
         self, template_id: str, *, user_ids: str
-    ) -> Record:
+    ) -> records.Posts:
         """Each listed participant's story that uses the template (up to 20
         users per call; users without a live template story are skipped).
 
@@ -1177,7 +1229,7 @@ class SyncEndpoints(BaseSyncClient):
             params={"user_ids": user_ids},
         )
 
-    def audio_trending(self, *, cursor: str | None = None) -> Record:
+    def audio_trending(self, *, cursor: str | None = None) -> records.Trending:
         """The trending-audio list.
 
         ``GET /audio/trending``
@@ -1188,15 +1240,18 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_audio_trending(
         self, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Audio]:
         """Lazily yield items from every page of ``audio_trending``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.audio_trending(cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Audio],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    def audio(self, audio_id: str) -> Record:
+    def audio(self, audio_id: str) -> records.Audio:
         """Audio (track / original sound) page metadata.
 
         ``GET /audio/{audio_id}``
@@ -1205,7 +1260,7 @@ class SyncEndpoints(BaseSyncClient):
 
     def audio_medias(
         self, audio_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """A page of reels that use this audio. The pivot stream carries a
         constant per-walk ``session_id`` tied to the minting account, so the
         cursor pins that account and page two lands back on it (a different
@@ -1221,13 +1276,16 @@ class SyncEndpoints(BaseSyncClient):
 
     def iter_audio_medias(
         self, audio_id: str, *, max_items: int | None = None
-    ) -> Iterator[Record]:
+    ) -> Iterator[records.Post]:
         """Lazily yield items from every page of ``audio_medias``."""
 
         def fetch(cursor: str | None) -> Page:
             return self.audio_medias(audio_id, cursor=cursor)
 
-        return paginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            Iterator[records.Post],
+            paginate(fetch, item_key="items", max_items=max_items),
+        )
 
     def resolve_media(
         self, *, pk: str | None = None, code: str | None = None
@@ -1244,7 +1302,7 @@ class SyncEndpoints(BaseSyncClient):
             method="get", path="/resolve/media", params={"pk": pk, "code": code}
         )
 
-    def oembed(self, *, url: str) -> Record:
+    def oembed(self, *, url: str) -> records.OEmbed:
         """oEmbed for a post/reel URL — and the resolver for `/s/` share links
         (returns the `reel_id` / `author_id` a highlight or story link points
         to).
@@ -1253,7 +1311,7 @@ class SyncEndpoints(BaseSyncClient):
         """
         return self._request(method="get", path="/oembed", params={"url": url})
 
-    def health(self) -> Record:
+    def health(self) -> records.Health:
         """Unauthenticated liveness check.
 
         ``GET /system/health``

@@ -3,12 +3,12 @@
 import uuid
 from collections.abc import AsyncIterator, Callable
 from copy import copy
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
-from . import web
+from . import records, web
 from ._base import BaseAsyncClient
 from ._pagination import Page, apaginate
-from .records import Record, SearchUsers
+from .records import Record
 from .types import BalanceResponse, MediaIdResolution
 
 
@@ -361,7 +361,7 @@ class AsyncEndpoints(BaseAsyncClient):
         """TikTok Web operations using this client."""
         return TikTokWeb(request=self._request)
 
-    async def user_by_username(self, username: str) -> Record:
+    async def user_by_username(self, username: str) -> records.User:
         """Full profile by username, in one request.
 
         ``GET /users/username/{username}``
@@ -370,7 +370,7 @@ class AsyncEndpoints(BaseAsyncClient):
             method="get", path=f"/users/username/{username}"
         )
 
-    async def user(self, user_id: str) -> Record:
+    async def user(self, user_id: str) -> records.User:
         """Full profile by numeric id.
 
         ``GET /users/{user_id}``
@@ -379,7 +379,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     async def user_followers(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.FollowList:
         """A page of the user's followers. ``list_hidden`` is true when a public
         account hides its follower list. Instagram fixes the page at ~25 (not
         tunable). Note: for business accounts Instagram caps pagination
@@ -397,13 +397,16 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_user_followers(
         self, user_id: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.User]:
         """Lazily yield items from every page of ``user_followers``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.user_followers(user_id, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.User],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def user_following(
         self,
@@ -411,7 +414,7 @@ class AsyncEndpoints(BaseAsyncClient):
         *,
         cursor: str | None = None,
         query: str | None = None,
-    ) -> Record:
+    ) -> records.FollowList:
         """A page of the accounts this user follows. ``list_hidden`` is true
         when a public account hides its following list. Instagram fixes the
         page at ~25 (the page size is not tunable). ``query`` searches the
@@ -434,7 +437,7 @@ class AsyncEndpoints(BaseAsyncClient):
         *,
         query: str | None = None,
         max_items: int | None = None,
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.User]:
         """Lazily yield items from every page of ``user_following``."""
 
         async def fetch(cursor: str | None) -> Page:
@@ -442,7 +445,10 @@ class AsyncEndpoints(BaseAsyncClient):
                 user_id, query=query, cursor=cursor
             )
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.User],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def user_posts(
         self,
@@ -450,7 +456,7 @@ class AsyncEndpoints(BaseAsyncClient):
         *,
         cursor: str | None = None,
         flat: bool | None = None,
-    ) -> Record:
+    ) -> records.UserPosts:
         """The profile grid. Page with the opaque ``next_cursor`` from the
         previous response (it carries both the grid cursor and its
         ``max_id``).
@@ -469,7 +475,7 @@ class AsyncEndpoints(BaseAsyncClient):
         *,
         cursor: str | None = None,
         sort_by_views: bool | None = None,
-    ) -> Record:
+    ) -> records.Reels:
         """A page of the user's reels (clips). The response also carries a
         ``longform`` array of any full-length "Features" episodes whose
         trailer clip is on the Reels tab (not the feed grid). For the full
@@ -490,7 +496,7 @@ class AsyncEndpoints(BaseAsyncClient):
         *,
         sort_by_views: bool | None = None,
         max_items: int | None = None,
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Post]:
         """Lazily yield items from every page of ``user_reels``."""
 
         async def fetch(cursor: str | None) -> Page:
@@ -498,11 +504,14 @@ class AsyncEndpoints(BaseAsyncClient):
                 user_id, sort_by_views=sort_by_views, cursor=cursor
             )
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Post],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def user_longform(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """A page of the user's long-form "Features" episodes from the dedicated
         profile Features tab — its own endpoint, separate from the grid
         (``/posts``) and reels (``/reels``). Page with the opaque
@@ -518,17 +527,20 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_user_longform(
         self, user_id: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Post]:
         """Lazily yield items from every page of ``user_longform``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.user_longform(user_id, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Post],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def user_tagged(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """A page of media the user is tagged in.
 
         ``GET /users/{user_id}/tagged``
@@ -541,15 +553,18 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_user_tagged(
         self, user_id: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Post]:
         """Lazily yield items from every page of ``user_tagged``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.user_tagged(user_id, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Post],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    async def user_stories(self, user_id: str) -> Record:
+    async def user_stories(self, user_id: str) -> records.Stories:
         """The user's currently-active story ``items``, plus ``broadcast`` — the
         live-video object when the user is live, ``None`` otherwise.
 
@@ -561,7 +576,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     async def user_highlights(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Highlights:
         """A page of the profile's highlight reels (tray), up to 10 at a time.
 
         ``GET /users/{user_id}/highlights``
@@ -574,17 +589,20 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_user_highlights(
         self, user_id: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Highlight]:
         """Lazily yield items from every page of ``user_highlights``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.user_highlights(user_id, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Highlight],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def user_reposts(
         self, user_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """A page of the media this user has reposted.
 
         ``GET /users/{user_id}/reposts``
@@ -597,15 +615,18 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_user_reposts(
         self, user_id: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Post]:
         """Lazily yield items from every page of ``user_reposts``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.user_reposts(user_id, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Post],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    async def user_about(self, user_id: str) -> Record:
+    async def user_about(self, user_id: str) -> records.About:
         """The "About this account" panel (date joined, former usernames, …),
         parsed from Instagram's Bloks render tree — best-effort text
         extraction.
@@ -616,7 +637,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     async def user_similar(
         self, user_id: str, *, expand: bool | None = None
-    ) -> Record:
+    ) -> records.Users:
         """Accounts related to a profile: Instagram's "Suggested for you" list,
         as one page. ``expand=true`` returns up to 30 suggestion cards, each
         with the account's recent posts.
@@ -629,7 +650,7 @@ class AsyncEndpoints(BaseAsyncClient):
             params={"expand": expand},
         )
 
-    async def post_counts(self, *, ids: str) -> Record:
+    async def post_counts(self, *, ids: str) -> records.Counts:
         """Comment, like and play counts for many posts in one call (up to 20
         ids, one billed request). Basic info only — fetch ``/posts/{id}`` for
         the full object.
@@ -640,7 +661,7 @@ class AsyncEndpoints(BaseAsyncClient):
             method="get", path="/posts/counts", params={"ids": ids}
         )
 
-    async def post(self, post_id: str) -> Record:
+    async def post(self, post_id: str) -> records.Post:
         """Fetch a single post.
 
         ``post_id`` accepts the shortcode from the URL (``DQSPu0hE_pP``), the
@@ -660,7 +681,7 @@ class AsyncEndpoints(BaseAsyncClient):
         sort: str | None = None,
         carousel_media_id: str | None = None,
         carousel_index: int | None = None,
-    ) -> Record:
+    ) -> records.PostComments:
         """Comments on a post. ``post_id`` accepts a shortcode, the bare media
         pk or the composite pk.
 
@@ -678,7 +699,7 @@ class AsyncEndpoints(BaseAsyncClient):
             },
         )
 
-    async def post_likers(self, post_id: str) -> Record:
+    async def post_likers(self, post_id: str) -> records.Users:
         """Accounts that liked a post (single capped page — Instagram does not
         paginate likers).
 
@@ -688,7 +709,7 @@ class AsyncEndpoints(BaseAsyncClient):
             method="get", path=f"/posts/{post_id}/likers"
         )
 
-    async def post_likers_all(self, post_id: str) -> Record:
+    async def post_likers_all(self, post_id: str) -> records.Likers:
         """Accounts that liked a post, in one call with no cursor. Instagram
         returns at most about 100 accounts per post, up to about 200 on some
         posts, and at least as many as ``/posts/{id}/likers``. ``user_count``
@@ -704,7 +725,7 @@ class AsyncEndpoints(BaseAsyncClient):
             method="get", path=f"/posts/{post_id}/likers/all"
         )
 
-    async def post_insights(self, post_id: str) -> Record:
+    async def post_insights(self, post_id: str) -> records.Insights:
         """Insight fields for a post: ``like_count``, ``comment_count``, media
         type, creation time and ``ad_media``, which is set when the post has
         run as a boosted ad and ``null`` otherwise. Owner-only metrics such
@@ -721,7 +742,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     async def comment_replies(
         self, comment_id: str, *, media_id: str, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Replies:
         """Threaded replies to a comment, plus the parent ``comment`` object
         (its ``pk`` is ``comment_id``) — so this doubles as "fetch one
         comment by id". Requires the parent ``media_id``. The walk can return
@@ -739,7 +760,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_comment_replies(
         self, comment_id: str, *, media_id: str, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Comment]:
         """Lazily yield items from every page of ``comment_replies``."""
 
         async def fetch(cursor: str | None) -> Page:
@@ -747,9 +768,12 @@ class AsyncEndpoints(BaseAsyncClient):
                 comment_id, media_id=media_id, cursor=cursor
             )
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Comment],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    async def comment_likers(self, comment_id: str) -> Record:
+    async def comment_likers(self, comment_id: str) -> records.Users:
         """Accounts that liked a comment (single page).
 
         ``GET /comments/{comment_id}/likers``
@@ -765,7 +789,7 @@ class AsyncEndpoints(BaseAsyncClient):
         serp_session_id: str | None = None,
         query: str,
         cursor: str | None = None,
-    ) -> SearchUsers:
+    ) -> records.SearchUsers:
         """Account search. Instagram caps the result depth (~40 accounts) on its
         side; it is not extendable by paging.
 
@@ -793,7 +817,7 @@ class AsyncEndpoints(BaseAsyncClient):
         serp_session_id: str | None = None,
         query: str,
         max_items: int | None = None,
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.User]:
         """Lazily yield items from every page of ``search_users``."""
         if search_session_id is None:
             search_session_id = _session_id()
@@ -808,7 +832,10 @@ class AsyncEndpoints(BaseAsyncClient):
                 cursor=cursor,
             )
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.User],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def search_hashtags(
         self,
@@ -817,7 +844,7 @@ class AsyncEndpoints(BaseAsyncClient):
         serp_session_id: str | None = None,
         query: str,
         cursor: str | None = None,
-    ) -> Record:
+    ) -> records.Hashtags:
         """Hashtag search — the flat ~55-tag set, walked from the typeahead
         SERP.
 
@@ -845,7 +872,7 @@ class AsyncEndpoints(BaseAsyncClient):
         serp_session_id: str | None = None,
         query: str,
         max_items: int | None = None,
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Hashtag]:
         """Lazily yield items from every page of ``search_hashtags``."""
         if search_session_id is None:
             search_session_id = _session_id()
@@ -860,7 +887,10 @@ class AsyncEndpoints(BaseAsyncClient):
                 cursor=cursor,
             )
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Hashtag],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def search_reels(self) -> Record:
         """Discontinued (410 Gone): Instagram no longer offers a standalone
@@ -879,7 +909,7 @@ class AsyncEndpoints(BaseAsyncClient):
         browse_session_id: str | None = None,
         query: str,
         cursor: str | None = None,
-    ) -> Record:
+    ) -> records.Tracks:
         """Music / audio search.
 
         ``GET /search/audio``
@@ -910,7 +940,7 @@ class AsyncEndpoints(BaseAsyncClient):
         browse_session_id: str | None = None,
         query: str,
         max_items: int | None = None,
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Audio]:
         """Lazily yield items from every page of ``search_audio``."""
         if search_session_id is None:
             search_session_id = _session_id()
@@ -928,7 +958,10 @@ class AsyncEndpoints(BaseAsyncClient):
                 cursor=cursor,
             )
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Audio],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def search_top(
         self,
@@ -937,7 +970,7 @@ class AsyncEndpoints(BaseAsyncClient):
         serp_session_id: str | None = None,
         query: str,
         cursor: str | None = None,
-    ) -> Record:
+    ) -> records.SearchTop:
         """Blended top search — heterogeneous result units returned as Instagram
         sends them.
 
@@ -965,7 +998,7 @@ class AsyncEndpoints(BaseAsyncClient):
         serp_session_id: str | None = None,
         query: str,
         max_items: int | None = None,
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Edge]:
         """Lazily yield items from every page of ``search_top``."""
         if search_session_id is None:
             search_session_id = _session_id()
@@ -980,7 +1013,10 @@ class AsyncEndpoints(BaseAsyncClient):
                 cursor=cursor,
             )
 
-        return apaginate(fetch, item_key="edges", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Edge],
+            apaginate(fetch, item_key="edges", max_items=max_items),
+        )
 
     async def search_places(
         self,
@@ -988,7 +1024,7 @@ class AsyncEndpoints(BaseAsyncClient):
         query: str | None = None,
         lat: float | None = None,
         lng: float | None = None,
-    ) -> Record:
+    ) -> records.Places:
         """Venue search. Instagram retired the standalone location-search
         screen, but the capability survives in the composer's place picker,
         which is what this calls. Single page — Instagram returns a
@@ -1002,7 +1038,7 @@ class AsyncEndpoints(BaseAsyncClient):
             params={"query": query, "lat": lat, "lng": lng},
         )
 
-    async def hashtag(self, name: str) -> Record:
+    async def hashtag(self, name: str) -> records.Hashtag:
         """Hashtag info (post count, trending state).
 
         ``GET /hashtags/{name}``
@@ -1011,7 +1047,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     async def hashtag_top(
         self, name: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """Top media for a single hashtag. Use /search/top for phrases.
 
         ``GET /hashtags/{name}/top``
@@ -1024,13 +1060,16 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_hashtag_top(
         self, name: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Post]:
         """Lazily yield items from every page of ``hashtag_top``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.hashtag_top(name, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Post],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def hashtag_recent(self, name: str) -> Record:
         """Discontinued (410 Gone). Instagram removed the chronological hashtag
@@ -1051,7 +1090,7 @@ class AsyncEndpoints(BaseAsyncClient):
         """
         return await self._request(method="get", path=f"/hashtags/{name}/reels")
 
-    async def location(self, location_id: str) -> Record:
+    async def location(self, location_id: str) -> records.Location:
         """Location / place metadata (name, category, city, hours).
 
         ``GET /locations/{location_id}``
@@ -1062,7 +1101,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     async def location_top(
         self, location_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """Top media at a location.
 
         ``GET /locations/{location_id}/top``
@@ -1075,17 +1114,20 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_location_top(
         self, location_id: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Post]:
         """Lazily yield items from every page of ``location_top``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.location_top(location_id, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Post],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def location_recent(
         self, location_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """Most-recent media at a location.
 
         ``GET /locations/{location_id}/recent``
@@ -1098,15 +1140,18 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_location_recent(
         self, location_id: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Post]:
         """Lazily yield items from every page of ``location_recent``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.location_recent(location_id, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Post],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    async def highlight(self, highlight_id: str) -> Record:
+    async def highlight(self, highlight_id: str) -> records.HighlightMedia:
         """A single highlight reel: its media ``items`` plus the album's own
         metadata under ``highlight`` (title, cover_media, owner, ...).
 
@@ -1116,7 +1161,7 @@ class AsyncEndpoints(BaseAsyncClient):
             method="get", path=f"/highlights/{highlight_id}"
         )
 
-    async def story(self, story_id: str) -> Record:
+    async def story(self, story_id: str) -> records.Post:
         """A single story by its media pk, while it is live.
 
         ``story_id`` accepts the bare media pk, the shortcode, or the
@@ -1130,7 +1175,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     async def story_template(
         self, template_id: str, *, media_id: str | None = None
-    ) -> Record:
+    ) -> records.StoryTemplate:
         """An Add Yours template: who started it, its text and when.
 
         ``template_id`` is ``story_prompts[].prompt_sticker.id`` on a story.
@@ -1152,7 +1197,7 @@ class AsyncEndpoints(BaseAsyncClient):
         *,
         media_id: str | None = None,
         cursor: str | None = None,
-    ) -> Record:
+    ) -> records.Users:
         """A page of accounts whose live story (last 24 hours) uses the
         template.
 
@@ -1174,7 +1219,7 @@ class AsyncEndpoints(BaseAsyncClient):
         *,
         media_id: str | None = None,
         max_items: int | None = None,
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.User]:
         """Lazily yield items from every page of
         ``story_template_participants``."""
 
@@ -1183,11 +1228,14 @@ class AsyncEndpoints(BaseAsyncClient):
                 template_id, media_id=media_id, cursor=cursor
             )
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.User],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def story_template_stories(
         self, template_id: str, *, user_ids: str
-    ) -> Record:
+    ) -> records.Posts:
         """Each listed participant's story that uses the template (up to 20
         users per call; users without a live template story are skipped).
 
@@ -1199,7 +1247,9 @@ class AsyncEndpoints(BaseAsyncClient):
             params={"user_ids": user_ids},
         )
 
-    async def audio_trending(self, *, cursor: str | None = None) -> Record:
+    async def audio_trending(
+        self, *, cursor: str | None = None
+    ) -> records.Trending:
         """The trending-audio list.
 
         ``GET /audio/trending``
@@ -1210,15 +1260,18 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_audio_trending(
         self, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Audio]:
         """Lazily yield items from every page of ``audio_trending``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.audio_trending(cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Audio],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
-    async def audio(self, audio_id: str) -> Record:
+    async def audio(self, audio_id: str) -> records.Audio:
         """Audio (track / original sound) page metadata.
 
         ``GET /audio/{audio_id}``
@@ -1227,7 +1280,7 @@ class AsyncEndpoints(BaseAsyncClient):
 
     async def audio_medias(
         self, audio_id: str, *, cursor: str | None = None
-    ) -> Record:
+    ) -> records.Posts:
         """A page of reels that use this audio. The pivot stream carries a
         constant per-walk ``session_id`` tied to the minting account, so the
         cursor pins that account and page two lands back on it (a different
@@ -1243,13 +1296,16 @@ class AsyncEndpoints(BaseAsyncClient):
 
     def iter_audio_medias(
         self, audio_id: str, *, max_items: int | None = None
-    ) -> AsyncIterator[Record]:
+    ) -> AsyncIterator[records.Post]:
         """Lazily yield items from every page of ``audio_medias``."""
 
         async def fetch(cursor: str | None) -> Page:
             return await self.audio_medias(audio_id, cursor=cursor)
 
-        return apaginate(fetch, item_key="items", max_items=max_items)
+        return cast(
+            AsyncIterator[records.Post],
+            apaginate(fetch, item_key="items", max_items=max_items),
+        )
 
     async def resolve_media(
         self, *, pk: str | None = None, code: str | None = None
@@ -1266,7 +1322,7 @@ class AsyncEndpoints(BaseAsyncClient):
             method="get", path="/resolve/media", params={"pk": pk, "code": code}
         )
 
-    async def oembed(self, *, url: str) -> Record:
+    async def oembed(self, *, url: str) -> records.OEmbed:
         """oEmbed for a post/reel URL — and the resolver for `/s/` share links
         (returns the `reel_id` / `author_id` a highlight or story link points
         to).
@@ -1277,7 +1333,7 @@ class AsyncEndpoints(BaseAsyncClient):
             method="get", path="/oembed", params={"url": url}
         )
 
-    async def health(self) -> Record:
+    async def health(self) -> records.Health:
         """Unauthenticated liveness check.
 
         ``GET /system/health``

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import records
 from .names import PATH_METHOD_NAMES
 
 _HERE = Path(__file__).resolve().parent
@@ -34,13 +35,8 @@ _PY_TO_TS = {
     "float": "number",
     "bool": "boolean",
 }
-_TS_RETURN_TYPES = {
-    "search_users": "SearchUsers",
-    "resolve_media": "MediaIdResolution",
-    "balance": "BalanceResponse",
-}
 _TS_RESULT = "Record<string, unknown>"
-_TS_OUTPUT_FILES = ("types.ts", "endpoints.ts")
+_TS_OUTPUT_FILES = ("types.ts", "endpoints.ts", "records.ts")
 
 _SESSION_ID_PARAMS = frozenset(
     {"search_session_id", "serp_session_id", "browse_session_id"}
@@ -52,7 +48,7 @@ _TYPE_MAP = {
     "boolean": "bool",
 }
 _RETURN_TYPES = {
-    "search_users": "SearchUsers",
+    **{name: "records." + value for name, value in records.RESPONSE.items()},
     "resolve_media": "MediaIdResolution",
     "balance": "BalanceResponse",
 }
@@ -60,7 +56,12 @@ _RETURN_TYPES = {
 # Cursor endpoints returning a raw feed dict, not a Page; no iter_.
 _NON_PAGE_CURSOR_ENDPOINTS = frozenset({"user_posts"})
 
-_OUTPUT_FILES = ("types.py", "_endpoints_sync.py", "_endpoints_async.py")
+_OUTPUT_FILES = (
+    "types.py",
+    "_endpoints_sync.py",
+    "_endpoints_async.py",
+    "records.py",
+)
 
 
 @dataclass(frozen=True)
@@ -238,7 +239,8 @@ def _iter_method(ep: Endpoint, *, is_async: bool) -> list[str]:
     parts.append("*")
     parts += [_annot(p) for p in ep.query_params if p.name != "cursor"]
     parts.append("max_items: int | None = None")
-    sig = f"({', '.join(parts)}) -> {iter_ret}[Record]:"
+    item = "records." + records.item_for(name=ep.name)
+    sig = f"({', '.join(parts)}) -> {iter_ret}[{item}]:"
     out: list[str] = [f"    def iter_{ep.name}{sig}"]
     doc = f"Lazily yield items from every page of ``{ep.name}``."
     if len(f'        """{doc}"""') <= 80:
@@ -260,8 +262,9 @@ def _iter_method(ep: Endpoint, *, is_async: bool) -> list[str]:
     out.append(f"        {def_fetch}(cursor: str | None) -> Page:")
     out.append(f"            return {await_}{call}")
     out.append(
-        f'        return {paginate_fn}(fetch, item_key="{ep.item_key}", '
-        "max_items=max_items)"
+        f"        return cast({iter_ret}[{item}], "
+        f'{paginate_fn}(fetch, item_key="{ep.item_key}", '
+        "max_items=max_items))"
     )
     return out
 
@@ -404,12 +407,12 @@ def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
         if is_async
         else "from collections.abc import Callable, Iterator",
         "from copy import copy",
-        "from typing import Any, Literal",
+        "from typing import Any, Literal, cast",
         "",
-        "from . import web",
+        "from . import records, web",
         f"from ._base import {client}",
         f"from ._pagination import Page, {paginate_fn}",
-        "from .records import Record, SearchUsers",
+        "from .records import Record",
         "from .types import BalanceResponse, MediaIdResolution",
         "",
         "",
@@ -531,8 +534,8 @@ def _ts_session_fills(ep: Endpoint) -> list[str]:
 def _ts_method(ep: Endpoint) -> list[str]:
     fields = _ts_opts_fields(ep)
     required = bool(ep.path_params) or any(p.required for p in ep.query_params)
-    ret = _TS_RETURN_TYPES.get(ep.name, _TS_RESULT)
-    type_arg = f"<{ret}>" if ep.name in _TS_RETURN_TYPES else ""
+    ret = _RETURN_TYPES.get(ep.name, _TS_RESULT)
+    type_arg = f"<{ret}>" if ep.name in _RETURN_TYPES else ""
     name = _camel(ep.name)
     head = f"  {name}(): Promise<{ret}> {{"
     if fields:
@@ -581,7 +584,7 @@ def _ts_iter_method(ep: Endpoint) -> list[str]:
     iter_name = "iter" + name[:1].upper() + name[1:]
     out = [
         f"  {iter_name}({_ts_param(fields, required=required)}): "
-        f"AsyncIterable<{_TS_RESULT}> {{"
+        f"AsyncIterable<records.{records.item_for(name=ep.name)}> {{"
     ]
     out += _ts_session_fills(ep)
     call_entries = [
@@ -601,7 +604,8 @@ def _ts_iter_method(ep: Endpoint) -> list[str]:
     )
     out.append(f"      this.{name}({{ {', '.join(call_entries)} }});")
     out.append(
-        f'    return paginate(fetchPage, {{ itemKey: "{ep.item_key}", '
+        f"    return paginate<records.{records.item_for(name=ep.name)}>"
+        f'(fetchPage, {{ itemKey: "{ep.item_key}", '
         "maxItems: opts.maxItems });"
     )
     out.append("  }")
@@ -611,14 +615,7 @@ def _ts_iter_method(ep: Endpoint) -> list[str]:
 def _render_ts_types() -> str:
     lines = [
         TS_HEADER,
-        "export type SearchUsers = {",
-        " items: Array<{pk?: string|number; username?: string;",
-        " full_name?: string; is_private?: boolean; is_verified?: boolean;",
-        " profile_pic_url?: string}>;",
-        " next_cursor: string|null; has_more: boolean;",
-        " search_context: Record<string, string>;",
-        "};",
-        "",
+        'export type {SearchUsers} from "./records";',
         "export interface Page {",
         "  items: unknown[];",
         "  next_cursor: string | null;",
@@ -644,9 +641,9 @@ def _render_ts_endpoints(endpoints: list[Endpoint]) -> str:
         "",
         'import { BaseClient, sessionId } from "./base";',
         'import { paginate } from "./pagination";',
-        "import type { BalanceResponse, MediaIdResolution, "
-        'SearchUsers } from "./types";',
+        'import type { BalanceResponse, MediaIdResolution, } from "./types";',
         "",
+        'import type * as records from "./records";',
         'import * as web from "./web";',
         "export class Endpoints extends BaseClient {",
         "/** Instagram operations using this client. */",
@@ -708,10 +705,13 @@ def _ruff_format(paths: list[Path]) -> None:
 
 
 def generate(*, out_dir: Path) -> None:
-    """Write the three generated modules into ``out_dir`` and ruff-format."""
+    """Write the generated modules into ``out_dir`` and ruff-format."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     endpoints = _build_endpoints()
+    (out_dir / "records.py").write_text(
+        records.render(ts=False), encoding="utf-8"
+    )
     (out_dir / "types.py").write_text(_render_types(), encoding="utf-8")
     (out_dir / "_endpoints_sync.py").write_text(
         _render_module(is_async=False, endpoints=endpoints), encoding="utf-8"
@@ -723,10 +723,13 @@ def generate(*, out_dir: Path) -> None:
 
 
 def generate_ts(*, out_dir: Path) -> None:
-    """Write the two TypeScript modules into ``out_dir`` and prettier-format."""
+    """Write the TypeScript modules into ``out_dir`` and prettier-format."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     endpoints = _build_endpoints()
+    (out_dir / "records.ts").write_text(
+        records.render(ts=True), encoding="utf-8"
+    )
     (out_dir / "types.ts").write_text(_render_ts_types(), encoding="utf-8")
     (out_dir / "endpoints.ts").write_text(
         _render_ts_endpoints(endpoints), encoding="utf-8"

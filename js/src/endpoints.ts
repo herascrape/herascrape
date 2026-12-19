@@ -2,8 +2,9 @@
 
 import { BaseClient, sessionId } from "./base";
 import { paginate } from "./pagination";
-import type { BalanceResponse, MediaIdResolution, SearchUsers } from "./types";
+import type { BalanceResponse, MediaIdResolution } from "./types";
 
+import type * as records from "./records";
 import * as web from "./web";
 export class Endpoints extends BaseClient {
   /** Instagram operations using this client. */
@@ -234,24 +235,27 @@ export class Endpoints extends BaseClient {
   };
 
   /** Get User By Username GET /users/username/{username} */
-  userByUsername(opts: { username: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  userByUsername(opts: { username: string }): Promise<records.User> {
+    return this.request<records.User>({
       method: "get",
       path: `/users/username/${opts.username}`,
     });
   }
 
   /** Get User GET /users/{user_id} */
-  user(opts: { userId: string }): Promise<Record<string, unknown>> {
-    return this.request({ method: "get", path: `/users/${opts.userId}` });
+  user(opts: { userId: string }): Promise<records.User> {
+    return this.request<records.User>({
+      method: "get",
+      path: `/users/${opts.userId}`,
+    });
   }
 
   /** Get User Followers GET /users/{user_id}/followers */
   userFollowers(opts: {
     userId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.FollowList> {
+    return this.request<records.FollowList>({
       method: "get",
       path: `/users/${opts.userId}/followers`,
       searchParams: {
@@ -263,12 +267,15 @@ export class Endpoints extends BaseClient {
   iterUserFollowers(opts: {
     userId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.User> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.userFollowers({ userId: opts.userId, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.User>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get User Following GET /users/{user_id}/following */
@@ -276,8 +283,8 @@ export class Endpoints extends BaseClient {
     userId: string;
     cursor?: string;
     query?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.FollowList> {
+    return this.request<records.FollowList>({
       method: "get",
       path: `/users/${opts.userId}/following`,
       searchParams: {
@@ -291,12 +298,15 @@ export class Endpoints extends BaseClient {
     userId: string;
     query?: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.User> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.userFollowing({ userId: opts.userId, cursor, query: opts.query });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.User>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get User Posts GET /users/{user_id}/posts */
@@ -304,8 +314,8 @@ export class Endpoints extends BaseClient {
     userId: string;
     cursor?: string;
     flat?: boolean;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.UserPosts> {
+    return this.request<records.UserPosts>({
       method: "get",
       path: `/users/${opts.userId}/posts`,
       searchParams: {
@@ -320,8 +330,8 @@ export class Endpoints extends BaseClient {
     userId: string;
     cursor?: string;
     sortByViews?: boolean;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Reels> {
+    return this.request<records.Reels>({
       method: "get",
       path: `/users/${opts.userId}/reels`,
       searchParams: {
@@ -335,7 +345,7 @@ export class Endpoints extends BaseClient {
     userId: string;
     sortByViews?: boolean;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Post> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
@@ -344,15 +354,18 @@ export class Endpoints extends BaseClient {
         cursor,
         sortByViews: opts.sortByViews,
       });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Post>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get User Longform GET /users/{user_id}/longform */
   userLongform(opts: {
     userId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Posts> {
+    return this.request<records.Posts>({
       method: "get",
       path: `/users/${opts.userId}/longform`,
       searchParams: {
@@ -364,20 +377,23 @@ export class Endpoints extends BaseClient {
   iterUserLongform(opts: {
     userId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Post> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.userLongform({ userId: opts.userId, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Post>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get User Tagged GET /users/{user_id}/tagged */
   userTagged(opts: {
     userId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Posts> {
+    return this.request<records.Posts>({
       method: "get",
       path: `/users/${opts.userId}/tagged`,
       searchParams: {
@@ -389,17 +405,20 @@ export class Endpoints extends BaseClient {
   iterUserTagged(opts: {
     userId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Post> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.userTagged({ userId: opts.userId, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Post>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get User Stories GET /users/{user_id}/stories */
-  userStories(opts: { userId: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  userStories(opts: { userId: string }): Promise<records.Stories> {
+    return this.request<records.Stories>({
       method: "get",
       path: `/users/${opts.userId}/stories`,
     });
@@ -409,8 +428,8 @@ export class Endpoints extends BaseClient {
   userHighlights(opts: {
     userId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Highlights> {
+    return this.request<records.Highlights>({
       method: "get",
       path: `/users/${opts.userId}/highlights`,
       searchParams: {
@@ -422,20 +441,23 @@ export class Endpoints extends BaseClient {
   iterUserHighlights(opts: {
     userId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Highlight> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.userHighlights({ userId: opts.userId, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Highlight>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get User Reposts GET /users/{user_id}/reposts */
   userReposts(opts: {
     userId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Posts> {
+    return this.request<records.Posts>({
       method: "get",
       path: `/users/${opts.userId}/reposts`,
       searchParams: {
@@ -447,25 +469,31 @@ export class Endpoints extends BaseClient {
   iterUserReposts(opts: {
     userId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Post> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.userReposts({ userId: opts.userId, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Post>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get User About GET /users/{user_id}/about */
-  userAbout(opts: { userId: string }): Promise<Record<string, unknown>> {
-    return this.request({ method: "get", path: `/users/${opts.userId}/about` });
+  userAbout(opts: { userId: string }): Promise<records.About> {
+    return this.request<records.About>({
+      method: "get",
+      path: `/users/${opts.userId}/about`,
+    });
   }
 
   /** Get User Similar GET /users/{user_id}/similar */
   userSimilar(opts: {
     userId: string;
     expand?: boolean;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Users> {
+    return this.request<records.Users>({
       method: "get",
       path: `/users/${opts.userId}/similar`,
       searchParams: {
@@ -475,8 +503,8 @@ export class Endpoints extends BaseClient {
   }
 
   /** Get Post Counts GET /posts/counts */
-  postCounts(opts: { ids: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  postCounts(opts: { ids: string }): Promise<records.Counts> {
+    return this.request<records.Counts>({
       method: "get",
       path: "/posts/counts",
       searchParams: {
@@ -486,8 +514,11 @@ export class Endpoints extends BaseClient {
   }
 
   /** Get Post GET /posts/{post_id} */
-  post(opts: { postId: string }): Promise<Record<string, unknown>> {
-    return this.request({ method: "get", path: `/posts/${opts.postId}` });
+  post(opts: { postId: string }): Promise<records.Post> {
+    return this.request<records.Post>({
+      method: "get",
+      path: `/posts/${opts.postId}`,
+    });
   }
 
   /** Get Post Comments GET /posts/{post_id}/comments */
@@ -498,8 +529,8 @@ export class Endpoints extends BaseClient {
     sort?: string;
     carouselMediaId?: string;
     carouselIndex?: number;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.PostComments> {
+    return this.request<records.PostComments>({
       method: "get",
       path: `/posts/${opts.postId}/comments`,
       searchParams: {
@@ -513,24 +544,24 @@ export class Endpoints extends BaseClient {
   }
 
   /** Get Post Likers GET /posts/{post_id}/likers */
-  postLikers(opts: { postId: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  postLikers(opts: { postId: string }): Promise<records.Users> {
+    return this.request<records.Users>({
       method: "get",
       path: `/posts/${opts.postId}/likers`,
     });
   }
 
   /** Get Post Likers All GET /posts/{post_id}/likers/all */
-  postLikersAll(opts: { postId: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  postLikersAll(opts: { postId: string }): Promise<records.Likers> {
+    return this.request<records.Likers>({
       method: "get",
       path: `/posts/${opts.postId}/likers/all`,
     });
   }
 
   /** Get Post Insights GET /posts/{post_id}/insights */
-  postInsights(opts: { postId: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  postInsights(opts: { postId: string }): Promise<records.Insights> {
+    return this.request<records.Insights>({
       method: "get",
       path: `/posts/${opts.postId}/insights`,
     });
@@ -541,8 +572,8 @@ export class Endpoints extends BaseClient {
     commentId: string;
     mediaId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Replies> {
+    return this.request<records.Replies>({
       method: "get",
       path: `/comments/${opts.commentId}/replies`,
       searchParams: {
@@ -556,7 +587,7 @@ export class Endpoints extends BaseClient {
     commentId: string;
     mediaId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Comment> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
@@ -565,12 +596,15 @@ export class Endpoints extends BaseClient {
         mediaId: opts.mediaId,
         cursor,
       });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Comment>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get Comment Likers GET /comments/{comment_id}/likers */
-  commentLikers(opts: { commentId: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  commentLikers(opts: { commentId: string }): Promise<records.Users> {
+    return this.request<records.Users>({
       method: "get",
       path: `/comments/${opts.commentId}/likers`,
     });
@@ -582,10 +616,10 @@ export class Endpoints extends BaseClient {
     serpSessionId?: string;
     query: string;
     cursor?: string;
-  }): Promise<SearchUsers> {
+  }): Promise<records.SearchUsers> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
-    return this.request<SearchUsers>({
+    return this.request<records.SearchUsers>({
       method: "get",
       path: "/search/users",
       searchParams: {
@@ -602,7 +636,7 @@ export class Endpoints extends BaseClient {
     serpSessionId?: string;
     query: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.User> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
     const fetchPage = (
@@ -614,7 +648,10 @@ export class Endpoints extends BaseClient {
         query: opts.query,
         cursor,
       });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.User>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Search Hashtags GET /search/hashtags */
@@ -623,10 +660,10 @@ export class Endpoints extends BaseClient {
     serpSessionId?: string;
     query: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
+  }): Promise<records.Hashtags> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
-    return this.request({
+    return this.request<records.Hashtags>({
       method: "get",
       path: "/search/hashtags",
       searchParams: {
@@ -643,7 +680,7 @@ export class Endpoints extends BaseClient {
     serpSessionId?: string;
     query: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Hashtag> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
     const fetchPage = (
@@ -655,7 +692,10 @@ export class Endpoints extends BaseClient {
         query: opts.query,
         cursor,
       });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Hashtag>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Search Reels GET /search/reels */
@@ -670,11 +710,11 @@ export class Endpoints extends BaseClient {
     browseSessionId?: string;
     query: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
+  }): Promise<records.Tracks> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
     const browseSessionId = opts.browseSessionId ?? sessionId();
-    return this.request({
+    return this.request<records.Tracks>({
       method: "get",
       path: "/search/audio",
       searchParams: {
@@ -693,7 +733,7 @@ export class Endpoints extends BaseClient {
     browseSessionId?: string;
     query: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Audio> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
     const browseSessionId = opts.browseSessionId ?? sessionId();
@@ -707,7 +747,10 @@ export class Endpoints extends BaseClient {
         query: opts.query,
         cursor,
       });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Audio>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Search Top GET /search/top */
@@ -716,10 +759,10 @@ export class Endpoints extends BaseClient {
     serpSessionId?: string;
     query: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
+  }): Promise<records.SearchTop> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
-    return this.request({
+    return this.request<records.SearchTop>({
       method: "get",
       path: "/search/top",
       searchParams: {
@@ -736,7 +779,7 @@ export class Endpoints extends BaseClient {
     serpSessionId?: string;
     query: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Edge> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
     const fetchPage = (
@@ -748,14 +791,17 @@ export class Endpoints extends BaseClient {
         query: opts.query,
         cursor,
       });
-    return paginate(fetchPage, { itemKey: "edges", maxItems: opts.maxItems });
+    return paginate<records.Edge>(fetchPage, {
+      itemKey: "edges",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Search Places GET /search/places */
   searchPlaces(
     opts: { query?: string; lat?: number; lng?: number } = {},
-  ): Promise<Record<string, unknown>> {
-    return this.request({
+  ): Promise<records.Places> {
+    return this.request<records.Places>({
       method: "get",
       path: "/search/places",
       searchParams: {
@@ -767,16 +813,16 @@ export class Endpoints extends BaseClient {
   }
 
   /** Get Hashtag GET /hashtags/{name} */
-  hashtag(opts: { name: string }): Promise<Record<string, unknown>> {
-    return this.request({ method: "get", path: `/hashtags/${opts.name}` });
+  hashtag(opts: { name: string }): Promise<records.Hashtag> {
+    return this.request<records.Hashtag>({
+      method: "get",
+      path: `/hashtags/${opts.name}`,
+    });
   }
 
   /** Get Hashtag Top GET /hashtags/{name}/top */
-  hashtagTop(opts: {
-    name: string;
-    cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  hashtagTop(opts: { name: string; cursor?: string }): Promise<records.Posts> {
+    return this.request<records.Posts>({
       method: "get",
       path: `/hashtags/${opts.name}/top`,
       searchParams: {
@@ -788,12 +834,15 @@ export class Endpoints extends BaseClient {
   iterHashtagTop(opts: {
     name: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Post> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.hashtagTop({ name: opts.name, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Post>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get Hashtag Recent GET /hashtags/{name}/recent */
@@ -813,8 +862,8 @@ export class Endpoints extends BaseClient {
   }
 
   /** Get Location GET /locations/{location_id} */
-  location(opts: { locationId: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  location(opts: { locationId: string }): Promise<records.Location> {
+    return this.request<records.Location>({
       method: "get",
       path: `/locations/${opts.locationId}`,
     });
@@ -824,8 +873,8 @@ export class Endpoints extends BaseClient {
   locationTop(opts: {
     locationId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Posts> {
+    return this.request<records.Posts>({
       method: "get",
       path: `/locations/${opts.locationId}/top`,
       searchParams: {
@@ -837,20 +886,23 @@ export class Endpoints extends BaseClient {
   iterLocationTop(opts: {
     locationId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Post> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.locationTop({ locationId: opts.locationId, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Post>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get Location Recent GET /locations/{location_id}/recent */
   locationRecent(opts: {
     locationId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Posts> {
+    return this.request<records.Posts>({
       method: "get",
       path: `/locations/${opts.locationId}/recent`,
       searchParams: {
@@ -862,33 +914,39 @@ export class Endpoints extends BaseClient {
   iterLocationRecent(opts: {
     locationId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Post> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.locationRecent({ locationId: opts.locationId, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Post>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get Highlight GET /highlights/{highlight_id} */
-  highlight(opts: { highlightId: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  highlight(opts: { highlightId: string }): Promise<records.HighlightMedia> {
+    return this.request<records.HighlightMedia>({
       method: "get",
       path: `/highlights/${opts.highlightId}`,
     });
   }
 
   /** Get Story GET /stories/{story_id} */
-  story(opts: { storyId: string }): Promise<Record<string, unknown>> {
-    return this.request({ method: "get", path: `/stories/${opts.storyId}` });
+  story(opts: { storyId: string }): Promise<records.Post> {
+    return this.request<records.Post>({
+      method: "get",
+      path: `/stories/${opts.storyId}`,
+    });
   }
 
   /** Get Story Template GET /stories/templates/{template_id} */
   storyTemplate(opts: {
     templateId: string;
     mediaId?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.StoryTemplate> {
+    return this.request<records.StoryTemplate>({
       method: "get",
       path: `/stories/templates/${opts.templateId}`,
       searchParams: {
@@ -902,8 +960,8 @@ export class Endpoints extends BaseClient {
     templateId: string;
     mediaId?: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Users> {
+    return this.request<records.Users>({
       method: "get",
       path: `/stories/templates/${opts.templateId}/participants`,
       searchParams: {
@@ -917,7 +975,7 @@ export class Endpoints extends BaseClient {
     templateId: string;
     mediaId?: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.User> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
@@ -926,15 +984,18 @@ export class Endpoints extends BaseClient {
         mediaId: opts.mediaId,
         cursor,
       });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.User>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get Story Template Stories GET /stories/templates/{template_id}/stories */
   storyTemplateStories(opts: {
     templateId: string;
     userIds: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Posts> {
+    return this.request<records.Posts>({
       method: "get",
       path: `/stories/templates/${opts.templateId}/stories`,
       searchParams: {
@@ -944,10 +1005,8 @@ export class Endpoints extends BaseClient {
   }
 
   /** Get Trending Audio GET /audio/trending */
-  audioTrending(
-    opts: { cursor?: string } = {},
-  ): Promise<Record<string, unknown>> {
-    return this.request({
+  audioTrending(opts: { cursor?: string } = {}): Promise<records.Trending> {
+    return this.request<records.Trending>({
       method: "get",
       path: "/audio/trending",
       searchParams: {
@@ -958,24 +1017,30 @@ export class Endpoints extends BaseClient {
 
   iterAudioTrending(
     opts: { maxItems?: number | null } = {},
-  ): AsyncIterable<Record<string, unknown>> {
+  ): AsyncIterable<records.Audio> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> => this.audioTrending({ cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Audio>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Get Audio GET /audio/{audio_id} */
-  audio(opts: { audioId: string }): Promise<Record<string, unknown>> {
-    return this.request({ method: "get", path: `/audio/${opts.audioId}` });
+  audio(opts: { audioId: string }): Promise<records.Audio> {
+    return this.request<records.Audio>({
+      method: "get",
+      path: `/audio/${opts.audioId}`,
+    });
   }
 
   /** Get Audio Medias GET /audio/{audio_id}/medias */
   audioMedias(opts: {
     audioId: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
-    return this.request({
+  }): Promise<records.Posts> {
+    return this.request<records.Posts>({
       method: "get",
       path: `/audio/${opts.audioId}/medias`,
       searchParams: {
@@ -987,12 +1052,15 @@ export class Endpoints extends BaseClient {
   iterAudioMedias(opts: {
     audioId: string;
     maxItems?: number | null;
-  }): AsyncIterable<Record<string, unknown>> {
+  }): AsyncIterable<records.Post> {
     const fetchPage = (
       cursor: string | undefined,
     ): Promise<Record<string, unknown>> =>
       this.audioMedias({ audioId: opts.audioId, cursor });
-    return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
+    return paginate<records.Post>(fetchPage, {
+      itemKey: "items",
+      maxItems: opts.maxItems,
+    });
   }
 
   /** Resolve Media GET /resolve/media */
@@ -1013,8 +1081,8 @@ export class Endpoints extends BaseClient {
   }
 
   /** Get Oembed GET /oembed */
-  oembed(opts: { url: string }): Promise<Record<string, unknown>> {
-    return this.request({
+  oembed(opts: { url: string }): Promise<records.OEmbed> {
+    return this.request<records.OEmbed>({
       method: "get",
       path: "/oembed",
       searchParams: {
@@ -1024,8 +1092,11 @@ export class Endpoints extends BaseClient {
   }
 
   /** Health GET /system/health */
-  health(): Promise<Record<string, unknown>> {
-    return this.request({ method: "get", path: "/system/health" });
+  health(): Promise<records.Health> {
+    return this.request<records.Health>({
+      method: "get",
+      path: "/system/health",
+    });
   }
 
   /** Get Balance GET /system/balance */

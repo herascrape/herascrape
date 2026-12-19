@@ -169,7 +169,7 @@ def test_platform_clients_share_transport_and_isolate_headers() -> None:
     )
     with _client(script=script) as client:
         post = client.tiktok_web.get_post(id="42", doc_based=True)
-        assert post["itemInfo"]["itemStruct"]["id"] == "42"
+        assert post["itemInfo"]["itemStruct"].get("id") == "42"
         client.tiktok_web.get_comments(id="42", region="br", cursor="100")
         client.instagram.search_users(query="sample")
     detail, comments, users = script.requests

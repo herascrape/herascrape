@@ -3,11 +3,16 @@
 from typing import TypedDict
 from urllib.parse import quote
 
-from .records import Record
+from . import records
 
 
-class UserInfo(TypedDict):
-    user: Record
+class _Stats(TypedDict, total=False):
+    stats: records.CreatorStats
+    statsV2: records.CreatorStatsV2
+
+
+class UserInfo(_Stats):
+    user: records.Creator
 
 
 class User(TypedDict):
@@ -15,7 +20,7 @@ class User(TypedDict):
 
 
 class ItemInfo(TypedDict):
-    itemStruct: Record
+    itemStruct: records.TikTokPost
 
 
 class Post(TypedDict):
@@ -23,15 +28,19 @@ class Post(TypedDict):
 
 
 class MusicInfo(TypedDict):
-    music: Record
+    music: records.Music
 
 
 class Music(TypedDict):
     musicInfo: MusicInfo
 
 
-class ChallengeInfo(TypedDict):
-    challenge: Record
+class _ChallengeStats(TypedDict, total=False):
+    stats: records.ChallengeStats
+
+
+class ChallengeInfo(_ChallengeStats):
+    challenge: records.Challenge
 
 
 class Hashtag(TypedDict):
@@ -39,7 +48,7 @@ class Hashtag(TypedDict):
 
 
 class Live(TypedDict):
-    data: Record
+    data: records.Room
 
 
 class Paging(TypedDict, total=False):
@@ -50,35 +59,35 @@ class Paging(TypedDict, total=False):
 
 
 class Users(Paging):
-    userList: list[Record]
+    userList: list[records.CreatorEntry]
 
 
 class Posts(Paging):
-    itemList: list[Record]
+    itemList: list[records.TikTokPost]
 
 
 class Playlists(Paging):
-    playList: list[Record]
+    playList: list[records.Playlist]
 
 
 class Dramas(Paging):
-    dramaList: list[Record]
+    dramaList: list[records.Drama]
 
 
 class Comments(Paging):
-    comments: list[Record]
+    comments: list[records.TikTokComment]
 
 
 class Search(Paging, total=False):
     has_more: bool | int
     search_id: str
-    data: list[Record]
-    user_list: list[Record]
-    item_list: list[Record]
-    music_list: list[Record]
-    live_list: list[Record]
-    itemList: list[Record]
-    userList: list[Record]
+    data: list[records.SearchHit]
+    user_list: list[records.CreatorEntry]
+    item_list: list[records.TikTokPost]
+    music_list: list[records.Music]
+    live_list: list[records.Room]
+    itemList: list[records.TikTokPost]
+    userList: list[records.CreatorEntry]
 
 
 def segment(*, value: str) -> str:

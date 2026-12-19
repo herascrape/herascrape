@@ -42,6 +42,8 @@ from herascrape import Client
 with Client() as client:
     users = client.instagram.search_users(query="travel")
     post = client.tiktok_web.get_post(id="7340000000000000000")
+    video = post["itemInfo"]["itemStruct"].get("video")
+    duration = video.get("duration") if video else None
     comments = client.tiktok_web.get_comments(id="7340000000000000000", region="BR")
 ```
 
