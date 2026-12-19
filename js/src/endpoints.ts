@@ -2,9 +2,236 @@
 
 import { BaseClient, sessionId } from "./base";
 import { paginate } from "./pagination";
-import type { BalanceResponse, MediaIdResolution } from "./types";
+import type { BalanceResponse, MediaIdResolution, SearchUsers } from "./types";
 
+import * as web from "./web";
 export class Endpoints extends BaseClient {
+  /** Instagram operations using this client. */
+  get instagram(): Endpoints {
+    return this;
+  }
+  /** TikTok Web operations using this client. */
+  readonly tiktokWeb = {
+    /** User profile. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/users/{identifier} */
+    getUser: (opts: { identifier: string }): Promise<web.User> =>
+      this.request<web.User>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}`,
+      }),
+    /** Suggested users. TikTok Web · USD 0.0005 per successful request. Optional two-letter region code. GET /tiktok_web/users/{identifier}/suggested */
+    getSuggestedUsers: (opts: {
+      identifier: string;
+      count?: number;
+      region?: string;
+    }): Promise<web.Users> =>
+      this.request<web.Users>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/suggested`,
+        headers: web.headers(opts),
+        searchParams: { count: opts.count },
+      }),
+    /** User posts. TikTok Web · USD 0.0005 per successful request. Optional two-letter region code. GET /tiktok_web/users/{identifier}/posts */
+    getUserPosts: (opts: {
+      identifier: string;
+      count?: number;
+      cursor?: string;
+      region?: string;
+    }): Promise<web.Posts> =>
+      this.request<web.Posts>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/posts`,
+        headers: web.headers(opts),
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** User reposts. TikTok Web · USD 0.0005 per successful request. Optional two-letter region code. GET /tiktok_web/users/{identifier}/reposts */
+    getUserReposts: (opts: {
+      identifier: string;
+      count?: number;
+      cursor?: string;
+      region?: string;
+    }): Promise<web.Posts> =>
+      this.request<web.Posts>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/reposts`,
+        headers: web.headers(opts),
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Followers. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/users/{identifier}/followers */
+    getFollowers: (opts: {
+      identifier: string;
+      count?: number;
+      minCursor?: string;
+      maxCursor?: string;
+    }): Promise<web.Users> =>
+      this.request<web.Users>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/followers`,
+        searchParams: {
+          count: opts.count,
+          min_cursor: opts.minCursor,
+          max_cursor: opts.maxCursor,
+        },
+      }),
+    /** Following. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/users/{identifier}/following */
+    getFollowing: (opts: {
+      identifier: string;
+      count?: number;
+      minCursor?: string;
+      maxCursor?: string;
+    }): Promise<web.Users> =>
+      this.request<web.Users>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/following`,
+        searchParams: {
+          count: opts.count,
+          min_cursor: opts.minCursor,
+          max_cursor: opts.maxCursor,
+        },
+      }),
+    /** Liked posts. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/users/{identifier}/liked */
+    getLikedPosts: (opts: {
+      identifier: string;
+      count?: number;
+      cursor?: string;
+    }): Promise<web.Posts> =>
+      this.request<web.Posts>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/liked`,
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Playlists. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/users/{identifier}/playlists */
+    getPlaylists: (opts: {
+      identifier: string;
+      count?: number;
+      cursor?: string;
+    }): Promise<web.Playlists> =>
+      this.request<web.Playlists>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/playlists`,
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Stories. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/users/{identifier}/stories */
+    getStories: (opts: {
+      identifier: string;
+      count?: number;
+      cursor?: string;
+    }): Promise<web.Posts> =>
+      this.request<web.Posts>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/stories`,
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Creator dramas. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/users/{identifier}/drama_list */
+    getDramaList: (opts: {
+      identifier: string;
+      count?: number;
+      cursor?: string;
+    }): Promise<web.Dramas> =>
+      this.request<web.Dramas>({
+        method: "get",
+        path: `/tiktok_web/users/${web.segment(opts.identifier)}/drama_list`,
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Comments. TikTok Web · USD 0.0005 per successful request. Optional two-letter region code. GET /tiktok_web/posts/{id}/comments */
+    getComments: (opts: {
+      id: string;
+      count?: number;
+      cursor?: string;
+      region?: string;
+    }): Promise<web.Comments> =>
+      this.request<web.Comments>({
+        method: "get",
+        path: `/tiktok_web/posts/${web.segment(opts.id)}/comments`,
+        headers: web.headers(opts),
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Comment replies. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/posts/{id}/comments/{comment_id}/replies */
+    getCommentReplies: (opts: {
+      id: string;
+      commentId: string;
+      count?: number;
+      cursor?: string;
+    }): Promise<web.Comments> =>
+      this.request<web.Comments>({
+        method: "get",
+        path: `/tiktok_web/posts/${web.segment(opts.id)}/comments/${web.segment(opts.commentId)}/replies`,
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Music detail. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/music/{id} */
+    getMusic: (opts: { id: string }): Promise<web.Music> =>
+      this.request<web.Music>({
+        method: "get",
+        path: `/tiktok_web/music/${web.segment(opts.id)}`,
+      }),
+    /** Music posts. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/music/{id}/posts */
+    getMusicPosts: (opts: {
+      id: string;
+      count?: number;
+      cursor?: string;
+    }): Promise<web.Posts> =>
+      this.request<web.Posts>({
+        method: "get",
+        path: `/tiktok_web/music/${web.segment(opts.id)}/posts`,
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Hashtag detail. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/hashtag/{id} */
+    getHashtag: (opts: { id: string }): Promise<web.Hashtag> =>
+      this.request<web.Hashtag>({
+        method: "get",
+        path: `/tiktok_web/hashtag/${web.segment(opts.id)}`,
+      }),
+    /** Hashtag posts. TikTok Web · USD 0.0005 per successful request. Optional two-letter region code. GET /tiktok_web/hashtag/{id}/posts */
+    getHashtagPosts: (opts: {
+      id: string;
+      count?: number;
+      cursor?: string;
+      region?: string;
+    }): Promise<web.Posts> =>
+      this.request<web.Posts>({
+        method: "get",
+        path: `/tiktok_web/hashtag/${web.segment(opts.id)}/posts`,
+        headers: web.headers(opts),
+        searchParams: { count: opts.count, cursor: opts.cursor },
+      }),
+    /** Live room. TikTok Web · USD 0.0005 per successful request. GET /tiktok_web/live/{room_id} */
+    getLiveRoom: (opts: { roomId: string }): Promise<web.Live> =>
+      this.request<web.Live>({
+        method: "get",
+        path: `/tiktok_web/live/${web.segment(opts.roomId)}`,
+      }),
+    /** Keyword search. TikTok Web · USD 0.0005 per successful request. Optional two-letter region code. Reuse the search ID with the next cursor. GET /tiktok_web/search */
+    search: (opts: {
+      count?: number;
+      cursor?: string;
+      keyword: string;
+      type?: "top" | "users" | "videos" | "photo" | "music" | "live";
+      searchId?: string;
+      offset?: number;
+      region?: string;
+    }): Promise<web.Search> =>
+      this.request<web.Search>({
+        method: "get",
+        path: `/tiktok_web/search`,
+        headers: web.headers(opts),
+        searchParams: {
+          count: opts.count,
+          cursor: opts.cursor,
+          keyword: opts.keyword,
+          type: opts.type,
+          search_id: opts.searchId,
+          offset: opts.offset,
+        },
+      }),
+    /** Post detail. TikTok Web · USD 0.0005 per successful request. Page-based detail costs $0.00055 total. Supply a numeric post ID. GET /tiktok_web/posts/{id} */
+    getPost: (opts: { id: string; docBased?: boolean }): Promise<web.Post> =>
+      this.request<web.Post>({
+        method: "get",
+        path: `/tiktok_web/posts/${web.segment(opts.id)}`,
+        headers: web.headers(opts),
+      }),
+  };
+
+  /** Get User By Username GET /users/username/{username} */
   userByUsername(opts: { username: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -12,10 +239,12 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get User GET /users/{user_id} */
   user(opts: { userId: string }): Promise<Record<string, unknown>> {
     return this.request({ method: "get", path: `/users/${opts.userId}` });
   }
 
+  /** Get User Followers GET /users/{user_id}/followers */
   userFollowers(opts: {
     userId: string;
     cursor?: string;
@@ -40,6 +269,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get User Following GET /users/{user_id}/following */
   userFollowing(opts: {
     userId: string;
     cursor?: string;
@@ -67,6 +297,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get User Posts GET /users/{user_id}/posts */
   userPosts(opts: {
     userId: string;
     cursor?: string;
@@ -82,6 +313,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get User Reels GET /users/{user_id}/reels */
   userReels(opts: {
     userId: string;
     cursor?: string;
@@ -113,6 +345,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get User Longform GET /users/{user_id}/longform */
   userLongform(opts: {
     userId: string;
     cursor?: string;
@@ -137,6 +370,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get User Tagged GET /users/{user_id}/tagged */
   userTagged(opts: {
     userId: string;
     cursor?: string;
@@ -161,6 +395,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get User Stories GET /users/{user_id}/stories */
   userStories(opts: { userId: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -168,6 +403,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get User Highlights GET /users/{user_id}/highlights */
   userHighlights(opts: {
     userId: string;
     cursor?: string;
@@ -192,6 +428,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get User Reposts GET /users/{user_id}/reposts */
   userReposts(opts: {
     userId: string;
     cursor?: string;
@@ -216,10 +453,12 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get User About GET /users/{user_id}/about */
   userAbout(opts: { userId: string }): Promise<Record<string, unknown>> {
     return this.request({ method: "get", path: `/users/${opts.userId}/about` });
   }
 
+  /** Get User Similar GET /users/{user_id}/similar */
   userSimilar(opts: {
     userId: string;
     expand?: boolean;
@@ -233,6 +472,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Post Counts GET /posts/counts */
   postCounts(opts: { ids: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -243,10 +483,12 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Post GET /posts/{post_id} */
   post(opts: { postId: string }): Promise<Record<string, unknown>> {
     return this.request({ method: "get", path: `/posts/${opts.postId}` });
   }
 
+  /** Get Post Comments GET /posts/{post_id}/comments */
   postComments(opts: {
     postId: string;
     minId?: string;
@@ -268,6 +510,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Post Likers GET /posts/{post_id}/likers */
   postLikers(opts: { postId: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -275,6 +518,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Post Likers All GET /posts/{post_id}/likers/all */
   postLikersAll(opts: { postId: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -282,6 +526,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Post Insights GET /posts/{post_id}/insights */
   postInsights(opts: { postId: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -289,6 +534,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Comment Replies GET /comments/{comment_id}/replies */
   commentReplies(opts: {
     commentId: string;
     mediaId: string;
@@ -320,6 +566,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get Comment Likers GET /comments/{comment_id}/likers */
   commentLikers(opts: { commentId: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -327,15 +574,16 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Search Users GET /search/users */
   searchUsers(opts: {
     searchSessionId?: string;
     serpSessionId?: string;
     query: string;
     cursor?: string;
-  }): Promise<Record<string, unknown>> {
+  }): Promise<SearchUsers> {
     const searchSessionId = opts.searchSessionId ?? sessionId();
     const serpSessionId = opts.serpSessionId ?? sessionId();
-    return this.request({
+    return this.request<SearchUsers>({
       method: "get",
       path: "/search/users",
       searchParams: {
@@ -367,6 +615,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Search Hashtags GET /search/hashtags */
   searchHashtags(opts: {
     searchSessionId?: string;
     serpSessionId?: string;
@@ -407,10 +656,12 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Search Reels GET /search/reels */
   searchReels(): Promise<Record<string, unknown>> {
     return this.request({ method: "get", path: "/search/reels" });
   }
 
+  /** Search Audio GET /search/audio */
   searchAudio(opts: {
     searchSessionId?: string;
     serpSessionId?: string;
@@ -457,6 +708,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Search Top GET /search/top */
   searchTop(opts: {
     searchSessionId?: string;
     serpSessionId?: string;
@@ -497,6 +749,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "edges", maxItems: opts.maxItems });
   }
 
+  /** Search Places GET /search/places */
   searchPlaces(
     opts: { query?: string; lat?: number; lng?: number } = {},
   ): Promise<Record<string, unknown>> {
@@ -511,10 +764,12 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Hashtag GET /hashtags/{name} */
   hashtag(opts: { name: string }): Promise<Record<string, unknown>> {
     return this.request({ method: "get", path: `/hashtags/${opts.name}` });
   }
 
+  /** Get Hashtag Top GET /hashtags/{name}/top */
   hashtagTop(opts: {
     name: string;
     cursor?: string;
@@ -539,6 +794,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get Hashtag Recent GET /hashtags/{name}/recent */
   hashtagRecent(opts: { name: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -546,6 +802,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Hashtag Reels GET /hashtags/{name}/reels */
   hashtagReels(opts: { name: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -553,6 +810,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Location GET /locations/{location_id} */
   location(opts: { locationId: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -560,6 +818,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Location Top GET /locations/{location_id}/top */
   locationTop(opts: {
     locationId: string;
     cursor?: string;
@@ -584,6 +843,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get Location Recent GET /locations/{location_id}/recent */
   locationRecent(opts: {
     locationId: string;
     cursor?: string;
@@ -608,6 +868,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get Highlight GET /highlights/{highlight_id} */
   highlight(opts: { highlightId: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -615,10 +876,12 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Story GET /stories/{story_id} */
   story(opts: { storyId: string }): Promise<Record<string, unknown>> {
     return this.request({ method: "get", path: `/stories/${opts.storyId}` });
   }
 
+  /** Get Story Template GET /stories/templates/{template_id} */
   storyTemplate(opts: {
     templateId: string;
     mediaId?: string;
@@ -632,6 +895,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Story Template Participants GET /stories/templates/{template_id}/participants */
   storyTemplateParticipants(opts: {
     templateId: string;
     mediaId?: string;
@@ -663,6 +927,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get Story Template Stories GET /stories/templates/{template_id}/stories */
   storyTemplateStories(opts: {
     templateId: string;
     userIds: string;
@@ -676,6 +941,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Trending Audio GET /audio/trending */
   audioTrending(
     opts: { cursor?: string } = {},
   ): Promise<Record<string, unknown>> {
@@ -697,10 +963,12 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Get Audio GET /audio/{audio_id} */
   audio(opts: { audioId: string }): Promise<Record<string, unknown>> {
     return this.request({ method: "get", path: `/audio/${opts.audioId}` });
   }
 
+  /** Get Audio Medias GET /audio/{audio_id}/medias */
   audioMedias(opts: {
     audioId: string;
     cursor?: string;
@@ -725,6 +993,7 @@ export class Endpoints extends BaseClient {
     return paginate(fetchPage, { itemKey: "items", maxItems: opts.maxItems });
   }
 
+  /** Resolve Media GET /resolve/media */
   resolveMedia(
     opts: { pk?: string; code?: string } = {},
   ): Promise<MediaIdResolution> {
@@ -741,6 +1010,7 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Get Oembed GET /oembed */
   oembed(opts: { url: string }): Promise<Record<string, unknown>> {
     return this.request({
       method: "get",
@@ -751,10 +1021,12 @@ export class Endpoints extends BaseClient {
     });
   }
 
+  /** Health GET /system/health */
   health(): Promise<Record<string, unknown>> {
     return this.request({ method: "get", path: "/system/health" });
   }
 
+  /** Get Balance GET /system/balance */
   balance(): Promise<BalanceResponse> {
     return this.request<BalanceResponse>({
       method: "get",

@@ -167,6 +167,7 @@ class BaseSyncClient:
         method: Literal["get"],
         path: str,
         params: Mapping[str, Param | None] | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> Any:
         """Send a request and return the unwrapped `data`, retrying."""
         query = drop_none(params)
@@ -174,7 +175,9 @@ class BaseSyncClient:
         while True:
             self._limiter.acquire()
             try:
-                return self._send(method=method, path=path, params=query)
+                return self._send(
+                    method=method, path=path, params=query, headers=headers
+                )
             except (HerascrapeAPIError, HerascrapeTransportError) as exc:
                 delay = retry_delay(exc, attempt=attempt)
                 if delay is None or attempt >= self._max_retries:
@@ -183,10 +186,17 @@ class BaseSyncClient:
                 attempt += 1
 
     def _send(
-        self, *, method: Literal["get"], path: str, params: dict[str, Param]
+        self,
+        *,
+        method: Literal["get"],
+        path: str,
+        params: dict[str, Param],
+        headers: Mapping[str, str] | None,
     ) -> Any:
         try:
-            response = self._client.request(method, path, params=params)
+            response = self._client.request(
+                method=method, url=path, params=params, headers=headers
+            )
         except httpx.TransportError as exc:
             raise transport_failure(exc) from exc
         return response_data(response)
@@ -241,6 +251,7 @@ class BaseAsyncClient:
         method: Literal["get"],
         path: str,
         params: Mapping[str, Param | None] | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> Any:
         """Send a request and return the unwrapped `data`, retrying."""
         query = drop_none(params)
@@ -248,7 +259,9 @@ class BaseAsyncClient:
         while True:
             await self._limiter.aacquire(self._asleep)
             try:
-                return await self._send(method=method, path=path, params=query)
+                return await self._send(
+                    method=method, path=path, params=query, headers=headers
+                )
             except (HerascrapeAPIError, HerascrapeTransportError) as exc:
                 delay = retry_delay(exc, attempt=attempt)
                 if delay is None or attempt >= self._max_retries:
@@ -257,10 +270,17 @@ class BaseAsyncClient:
                 attempt += 1
 
     async def _send(
-        self, *, method: Literal["get"], path: str, params: dict[str, Param]
+        self,
+        *,
+        method: Literal["get"],
+        path: str,
+        params: dict[str, Param],
+        headers: Mapping[str, str] | None,
     ) -> Any:
         try:
-            response = await self._client.request(method, path, params=params)
+            response = await self._client.request(
+                method=method, url=path, params=params, headers=headers
+            )
         except httpx.TransportError as exc:
             raise transport_failure(exc) from exc
         return response_data(response)

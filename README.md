@@ -1,6 +1,6 @@
 [![herascrape Instagram API: 44 real-time endpoints](assets/readme-banner.png)](https://herascrape.com/?utm_source=github&utm_medium=readme&utm_campaign=herascrape)
 
-# herascrape: Instagram API client for Python & TypeScript
+# herascrape: Instagram and TikTok Web API client for Python & TypeScript
 
 [![PyPI](https://img.shields.io/pypi/v/herascrape?label=pypi&color=555)](https://pypi.org/project/herascrape/)
 [![npm](https://img.shields.io/npm/v/herascrape?label=npm&color=555)](https://www.npmjs.com/package/herascrape)
@@ -21,9 +21,8 @@ Your app needs an API key; the service manages the Instagram accounts, devices,
 and proxies.
 
 - `pip install herascrape` · `npm i herascrape`
-- 44 `GET` endpoints, one method each, plus lazy `iter_*` paginators for lists.
-- Every call fetches live data from Instagram. $0.0004 per
-  successful call; failed calls are not billed.
+- Instagram and TikTok Web `GET` endpoints, one method each, plus lazy `iter_*` paginators for lists.
+- Standard Instagram calls cost $0.0004 per success. See platform pricing below.
 - **Python**: synchronous and asynchronous clients.
 - **TypeScript**: an asynchronous client with ESM and CommonJS builds and
   TypeScript declarations.
@@ -44,6 +43,35 @@ Also from herascrape: [herascrape-mcp](https://github.com/herascrape/herascrape-
 the Instagram MCP server for AI agents, and
 [hikerapi-to-herascrape](https://github.com/herascrape/hikerapi-to-herascrape) to
 migrate from HikerAPI.
+
+## Platform clients
+
+Instagram and [TikTok Web](https://herascrape.com/docs/api/tiktok) share a key,
+balance and rate limiter. Existing top-level Instagram calls still work.
+Use numeric IDs for TikTok posts. Standard Web requests cost $0.0005 on
+success. Page-based post detail costs $0.00055 total.
+
+```python
+from herascrape import Client
+
+with Client() as client:
+    users = client.instagram.search_users(query="travel")
+    post = client.tiktok_web.get_post(id="7340000000000000000")
+    comments = client.tiktok_web.get_comments(id="7340000000000000000", region="BR")
+```
+
+`AsyncClient` exposes the same methods with `await`. Pass `doc_based=True`
+to `get_post` for page-based detail.
+
+```ts
+import { Client } from "herascrape";
+
+const client = new Client();
+const users = await client.instagram.searchUsers({ query: "travel" });
+const post = await client.tiktokWeb.getPost({ id: "7340000000000000000" });
+```
+
+Pass `docBased: true` to `getPost` for page-based detail.
 
 ## Install
 
@@ -359,7 +387,7 @@ client = Client(api_key="hs_live_xxxxxxxx", rate_limit=None)  # no client-side l
 
 ## Endpoints
 
-All 44 endpoints are `GET`s. The Python method is `snake_case`; the TypeScript
+The Instagram endpoints are `GET`s. The Python method is `snake_case`; the TypeScript
 method is the same name in `camelCase` and takes an options object. Rows marked
 `iter` also have an `iter_<method>` (Python) / `iter<Method>` (TypeScript) twin
 that walks every page lazily. `user_posts` and `post_comments` page by hand (see

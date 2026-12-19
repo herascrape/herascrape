@@ -159,3 +159,35 @@ async def test_async_context_manager_closes_transport():
     async with AsyncClient(api_key=API_KEY, transport=transport):
         assert not transport.closed
     assert transport.closed
+
+
+def test_platform_clients_share_transport_and_isolate_headers() -> None:
+    script = Script(
+        _ok(data={"itemInfo": {"itemStruct": {"id": "42"}}}),
+        _ok(data={"comments": []}),
+        _ok(data={"items": []}),
+    )
+    with _client(script=script) as client:
+        post = client.tiktok_web.get_post(id="42", doc_based=True)
+        assert post["itemInfo"]["itemStruct"]["id"] == "42"
+        client.tiktok_web.get_comments(id="42", region="br", cursor="100")
+        client.instagram.search_users(query="sample")
+    detail, comments, users = script.requests
+    assert detail.url.path == "/tiktok_web/posts/42"
+    assert detail.headers["x-doc-based"] == "true"
+    assert comments.headers["x-region"] == "BR"
+    assert comments.url.params["cursor"] == "100"
+    assert "x-doc-based" not in comments.headers
+    assert "x-region" not in users.headers
+    assert users.url.path == "/search/users"
+
+
+@pytest.mark.asyncio
+async def test_async_web_search_preserves_paging() -> None:
+    script = Script(_ok(data={"data": [], "has_more": False}))
+    async with _async_client(script=script) as client:
+        page = await client.tiktok_web.search(
+            keyword="music", type="music", cursor="12345678901234567890"
+        )
+    assert page.get("data") == []
+    assert script.requests[0].url.params["cursor"] == "12345678901234567890"

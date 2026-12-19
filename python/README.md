@@ -1,4 +1,4 @@
-# herascrape: Instagram API client for Python
+# herascrape: Instagram and TikTok Web API client for Python
 
 `herascrape` is the official Python client for
 [herascrape](https://herascrape.com/?utm_source=pypi&utm_medium=readme&utm_campaign=herascrape), a hosted Instagram scraper API. It reads
@@ -18,7 +18,7 @@ for follower in client.iter_user_followers(user["pk"], max_items=100):
     print(follower["username"])
 ```
 
-- 44 endpoints, one method each, plus lazy `iter_*` paginators for the lists.
+- Instagram and TikTok Web endpoints, one method each, plus lazy `iter_*` paginators for the lists.
 - Sync (`Client`) and async (`AsyncClient`) with the same surface.
 - Typed exception hierarchy: `NotFoundError`, `PrivateAccountError`,
   `RateLimitError` and the rest.
@@ -28,6 +28,25 @@ for follower in client.iter_user_followers(user["pk"], max_items=100):
 Documentation: [herascrape.com/docs](https://herascrape.com/docs?utm_source=pypi&utm_medium=readme&utm_campaign=herascrape) for the
 API, [herascrape.readthedocs.io](https://herascrape.readthedocs.io/) for
 this library's reference.
+
+## Platform clients
+
+Instagram and [TikTok Web](https://herascrape.com/docs/api/tiktok) share a key,
+balance and rate limiter. Existing top-level Instagram calls still work.
+Use numeric IDs for TikTok posts. Standard Web requests cost $0.0005 on
+success. Page-based post detail costs $0.00055 total.
+
+```python
+from herascrape import Client
+
+with Client() as client:
+    users = client.instagram.search_users(query="travel")
+    post = client.tiktok_web.get_post(id="7340000000000000000")
+    comments = client.tiktok_web.get_comments(id="7340000000000000000", region="BR")
+```
+
+`AsyncClient` exposes the same methods with `await`. Pass `doc_based=True`
+to `get_post` for page-based detail.
 
 ## Install
 
@@ -161,7 +180,7 @@ Other constructor options: `timeout` (seconds, default 10), `max_retries`, and
 
 ## Endpoints
 
-All 44 endpoints are `GET`s. The full table with paths is in the
+The Instagram endpoints are `GET`s. The full table with paths is in the
 [repository README](https://github.com/herascrape/herascrape#endpoints).
 
 | Group | Methods |

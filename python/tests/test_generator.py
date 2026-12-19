@@ -54,14 +54,13 @@ def _method_src(src: str, name: str) -> str:
 
 def test_name_map_covers_all_paths():
     assert set(PATH_METHOD_NAMES) == _openapi_paths()
-    assert len(PATH_METHOD_NAMES) == 46
-    assert len(set(PATH_METHOD_NAMES.values())) == 46
+    assert len(set(PATH_METHOD_NAMES.values())) == len(PATH_METHOD_NAMES)
 
 
 def test_generated_sync_has_user_followers_signature():
     sig = _nows(_sync_source())
     assert (
-        "defuser_followers(self,user_id:str,*,cursor:str|None=None)->Any:"
+        "defuser_followers(self,user_id:str,*,cursor:str|None=None)->Record:"
         in sig
     )
 
@@ -122,10 +121,10 @@ def test_async_mixin_structure():
     src = _nows(_async_source())
     assert (
         "asyncdefuser_followers(self,user_id:str,*,cursor:str|None=None)"
-        "->Any:" in src
+        "->Record:" in src
     )
     assert "defiter_user_followers(" in src
-    assert "->AsyncIterator[Any]:" in src
+    assert "->AsyncIterator[Record]:" in src
 
 
 def test_regen_is_clean(tmp_path: Path):

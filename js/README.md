@@ -1,4 +1,4 @@
-# herascrape: Instagram API client for TypeScript & JavaScript
+# herascrape: Instagram and TikTok Web API client for TypeScript & JavaScript
 
 `herascrape` is the official TypeScript/JavaScript client for
 [herascrape](https://herascrape.com/?utm_source=npm&utm_medium=readme&utm_campaign=herascrape), a hosted Instagram scraper API. It reads
@@ -22,7 +22,7 @@ for await (const follower of client.iterUserFollowers({
 }
 ```
 
-- 44 endpoints, one method each, plus lazy `iter*` async iterators for lists.
+- Instagram and TikTok Web endpoints, one method each, plus lazy `iter*` async iterators for lists.
 - Async-only, built on the native `fetch` API. No runtime dependencies.
 - Ships ESM, CommonJS and TypeScript declarations. Node 18+.
 - Typed exception hierarchy: `NotFoundError`, `PrivateAccountError`,
@@ -30,6 +30,23 @@ for await (const follower of client.iterUserFollowers({
 - Retries with backoff, `Retry-After` handling and a client-side rate limiter.
 
 Documentation: [herascrape.com/docs](https://herascrape.com/docs?utm_source=npm&utm_medium=readme&utm_campaign=herascrape).
+
+## Platform clients
+
+Instagram and [TikTok Web](https://herascrape.com/docs/api/tiktok) share a key,
+balance and rate limiter. Existing top-level Instagram calls still work.
+Use numeric IDs for TikTok posts. Standard Web requests cost $0.0005 on
+success. Page-based post detail costs $0.00055 total.
+
+```ts
+import { Client } from "herascrape";
+
+const client = new Client();
+const users = await client.instagram.searchUsers({ query: "travel" });
+const post = await client.tiktokWeb.getPost({ id: "7340000000000000000" });
+```
+
+Pass `docBased: true` to `getPost` for page-based detail.
 
 ## Install
 
@@ -150,7 +167,7 @@ Other constructor options: `timeout` (seconds, default 10), `maxRetries`, and
 
 ## Endpoints
 
-All 44 endpoints are `GET`s, grouped below. Paginable list endpoints also get a
+The Instagram endpoints are `GET`s, grouped below. Paginable list endpoints also get a
 matching `iter*` async iterator.
 
 | Group | Methods |

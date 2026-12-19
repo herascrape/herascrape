@@ -169,6 +169,7 @@ export class BaseClient {
   protected async request<T = Record<string, unknown>>(opts: {
     method: HttpMethod;
     path: string;
+    headers?: Record<string, string>;
     searchParams?: QueryParams;
   }): Promise<T> {
     const query = dropNone(opts.searchParams);
@@ -179,6 +180,7 @@ export class BaseClient {
         return (await this.send({
           method: opts.method,
           path: opts.path,
+          headers: opts.headers,
           searchParams: query,
         })) as T;
       } catch (exc) {
@@ -201,6 +203,7 @@ export class BaseClient {
   private async send(opts: {
     method: HttpMethod;
     path: string;
+    headers?: Record<string, string>;
     searchParams: Record<string, QueryValue>;
   }): Promise<Record<string, unknown>> {
     const url = this.buildUrl(opts.path, opts.searchParams);
@@ -208,7 +211,11 @@ export class BaseClient {
     try {
       response = await this.fetchImpl(url, {
         method: opts.method.toUpperCase(),
-        headers: { "x-api-key": this.apiKey, accept: "application/json" },
+        headers: {
+          ...opts.headers,
+          "x-api-key": this.apiKey,
+          accept: "application/json",
+        },
         signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (exc) {

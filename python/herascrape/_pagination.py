@@ -1,7 +1,13 @@
-from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from collections.abc import (
+    AsyncIterator,
+    Awaitable,
+    Callable,
+    Iterator,
+    Mapping,
+)
 from typing import Any
 
-Page = dict[str, Any]
+Page = Mapping[str, Any]
 Item = dict[str, Any]
 
 

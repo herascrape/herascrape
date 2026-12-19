@@ -1,4 +1,4 @@
-"""Authoritative OpenAPI path to public method-name map (46 GET endpoints).
+"""Authoritative OpenAPI path to public method-name map.
 
 Hand-maintained public surface, consumed by ``generate.py``. Keep in sync
 with ``openapi.json``; the generator asserts full coverage.
@@ -51,6 +51,29 @@ PATH_METHOD_NAMES: dict[str, str] = {
     "/audio/{audio_id}/medias": "audio_medias",
     "/resolve/media": "resolve_media",
     "/oembed": "oembed",
+    "/tiktok_web/users/{identifier}": "tiktok_web_get_user",
+    "/tiktok_web/users/{identifier}/suggested": (
+        "tiktok_web_get_suggested_users"
+    ),
+    "/tiktok_web/users/{identifier}/posts": "tiktok_web_get_user_posts",
+    "/tiktok_web/users/{identifier}/reposts": "tiktok_web_get_user_reposts",
+    "/tiktok_web/users/{identifier}/followers": "tiktok_web_get_followers",
+    "/tiktok_web/users/{identifier}/following": "tiktok_web_get_following",
+    "/tiktok_web/users/{identifier}/liked": "tiktok_web_get_liked_posts",
+    "/tiktok_web/users/{identifier}/playlists": "tiktok_web_get_playlists",
+    "/tiktok_web/users/{identifier}/stories": "tiktok_web_get_stories",
+    "/tiktok_web/users/{identifier}/drama_list": "tiktok_web_get_drama_list",
+    "/tiktok_web/posts/{id}/comments": "tiktok_web_get_comments",
+    "/tiktok_web/posts/{id}/comments/{comment_id}/replies": (
+        "tiktok_web_get_comment_replies"
+    ),
+    "/tiktok_web/music/{id}": "tiktok_web_get_music",
+    "/tiktok_web/music/{id}/posts": "tiktok_web_get_music_posts",
+    "/tiktok_web/hashtag/{id}": "tiktok_web_get_hashtag",
+    "/tiktok_web/hashtag/{id}/posts": "tiktok_web_get_hashtag_posts",
+    "/tiktok_web/live/{room_id}": "tiktok_web_get_live_room",
+    "/tiktok_web/search": "tiktok_web_search",
+    "/tiktok_web/posts/{id}": "tiktok_web_get_post",
     "/system/health": "health",
     "/system/balance": "balance",
 }

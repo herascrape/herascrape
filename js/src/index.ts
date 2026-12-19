@@ -24,3 +24,5 @@ export {
   UpstreamError,
   ValidationError,
 } from "./errors";
+
+export type { SearchUsers } from "./types";

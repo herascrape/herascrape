@@ -35,6 +35,7 @@ _PY_TO_TS = {
     "bool": "boolean",
 }
 _TS_RETURN_TYPES = {
+    "search_users": "SearchUsers",
     "resolve_media": "MediaIdResolution",
     "balance": "BalanceResponse",
 }
@@ -51,6 +52,7 @@ _TYPE_MAP = {
     "boolean": "bool",
 }
 _RETURN_TYPES = {
+    "search_users": "SearchUsers",
     "resolve_media": "MediaIdResolution",
     "balance": "BalanceResponse",
 }
@@ -80,6 +82,8 @@ class Endpoint:
     paginable: bool
     item_key: str
     return_type: str
+    headers: tuple[str, ...]
+    search_types: tuple[str, ...]
 
 
 def _base_type(schema: dict[str, Any]) -> str:
@@ -133,7 +137,14 @@ def _build_endpoints() -> list[Endpoint]:
                 query_params=query_params,
                 paginable=any(p.name == "cursor" for p in query_params),
                 item_key="edges" if name == "search_top" else "items",
-                return_type=_RETURN_TYPES.get(name, "Any"),
+                headers=tuple(p["name"] for p in params if p["in"] == "header"),
+                search_types=tuple(
+                    v
+                    for p in params
+                    if p["name"] == "type"
+                    for v in p["schema"].get("enum", [])
+                ),
+                return_type=_RETURN_TYPES.get(name, "Record"),
             )
         )
     return endpoints
@@ -227,7 +238,7 @@ def _iter_method(ep: Endpoint, *, is_async: bool) -> list[str]:
     parts.append("*")
     parts += [_annot(p) for p in ep.query_params if p.name != "cursor"]
     parts.append("max_items: int | None = None")
-    sig = f"({', '.join(parts)}) -> {iter_ret}[Any]:"
+    sig = f"({', '.join(parts)}) -> {iter_ret}[Record]:"
     out: list[str] = [f"    def iter_{ep.name}{sig}"]
     doc = f"Lazily yield items from every page of ``{ep.name}``."
     if len(f'        """{doc}"""') <= 80:
@@ -255,6 +266,129 @@ def _iter_method(ep: Endpoint, *, is_async: bool) -> list[str]:
     return out
 
 
+_WEB_TYPES = {
+    "get_user": "User",
+    "get_suggested_users": "Users",
+    "get_user_posts": "Posts",
+    "get_user_reposts": "Posts",
+    "get_followers": "Users",
+    "get_following": "Users",
+    "get_liked_posts": "Posts",
+    "get_playlists": "Playlists",
+    "get_stories": "Posts",
+    "get_drama_list": "Dramas",
+    "get_comments": "Comments",
+    "get_comment_replies": "Comments",
+    "get_music": "Music",
+    "get_music_posts": "Posts",
+    "get_hashtag": "Hashtag",
+    "get_hashtag_posts": "Posts",
+    "get_live_room": "Live",
+    "search": "Search",
+    "get_post": "Post",
+}
+
+
+def _web_method(*, ep: Endpoint, language: str) -> list[str]:
+    name = ep.name.removeprefix("tiktok_web_")
+    result = "web." + _WEB_TYPES[name]
+    path = ep.path
+    doc = f"{ep.summary}. {ep.description}"
+    headers = []
+    if "X-Region" in ep.headers:
+        headers.append("region")
+        doc += " Optional two-letter region code."
+    if "X-Doc-Based" in ep.headers:
+        headers.append("doc_based")
+        doc += (
+            " Page-based detail costs $0.00055 total. Supply a numeric post ID."
+        )
+    if ep.search_types:
+        doc += " Reuse the search ID with the next cursor."
+    if language == "ts":
+        fields = _ts_opts_fields(ep)
+        if ep.search_types:
+            fields = [
+                "type?: " + " | ".join(map(repr, ep.search_types))
+                if f.startswith("type?:")
+                else f
+                for f in fields
+            ]
+        fields.extend(
+            _camel(h) + ("?: string" if h == "region" else "?: boolean")
+            for h in headers
+        )
+        for param in ep.path_params:
+            path = path.replace(
+                "{" + param.name + "}",
+                "${web.segment(opts." + _camel(param.name) + ")}",
+            )
+        args = ['method:"get"', f"path:`{path}`"]
+        if headers:
+            args.append("headers:web.headers(opts)")
+        if ep.query_params:
+            args.append(
+                "searchParams:{"
+                + ",".join(
+                    p.name + ":opts." + _camel(p.name) for p in ep.query_params
+                )
+                + "}"
+            )
+        return [
+            f"/** {doc} GET {ep.path} */",
+            f"{_camel(name)}: ({_ts_param(fields, required=True)}): "
+            f"Promise<{result}> => this.request<{result}>({{"
+            + ",".join(args)
+            + "}),",
+        ]
+    signature = ["self"] + [f"{p.name}: str" for p in ep.path_params]
+    if ep.query_params or headers:
+        signature.append("*")
+    for param in ep.query_params:
+        if param.name == "type" and ep.search_types:
+            signature.append(
+                "type: Literal["
+                + ",".join(map(repr, ep.search_types))
+                + "] | None = None"
+            )
+        else:
+            signature.append(_annot(param))
+    signature.extend(
+        "region: str | None = None"
+        if h == "region"
+        else "doc_based: bool = False"
+        for h in headers
+    )
+    for param in ep.path_params:
+        path = path.replace(
+            "{" + param.name + "}", "{web.segment(value=" + param.name + ")}"
+        )
+    args = [
+        'method="get"',
+        "path=" + ("f" if ep.path_params else "") + f'"{path}"',
+    ]
+    if headers:
+        args.append(
+            "headers=web.headers(" + ",".join(f"{h}={h}" for h in headers) + ")"
+        )
+    if ep.query_params:
+        args.append("params=" + _params_dict(ep.query_params))
+    prefix = "async " if language == "async" else ""
+    wait = "await " if prefix else ""
+    return [
+        "",
+        f"    {prefix}def {name}({', '.join(signature)}) -> {result}:",
+        '        """'
+        + textwrap.fill(
+            doc, width=DOCSTRING_WIDTH, break_on_hyphens=False
+        ).replace("\n", "\n        "),
+        "",
+        f"        GET {ep.path}",
+        '        """',
+        f"        return {wait}self._request(" + ",".join(args) + ")",
+    ]
+
+
 def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
     client = "BaseAsyncClient" if is_async else "BaseSyncClient"
     mixin = "AsyncEndpoints" if is_async else "SyncEndpoints"
@@ -266,11 +400,15 @@ def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
         HEADER.rstrip("\n"),
         "",
         "import uuid",
-        f"from collections.abc import {abc_import}",
-        "from typing import Any",
+        f"from collections.abc import {abc_import}, Callable"
+        if is_async
+        else "from collections.abc import Callable, Iterator",
+        "from typing import Any, Literal",
         "",
+        "from . import web",
         f"from ._base import {client}",
         f"from ._pagination import Page, {paginate_fn}",
+        "from .records import Record, SearchUsers",
         "from .types import BalanceResponse, MediaIdResolution",
         "",
         "",
@@ -278,10 +416,34 @@ def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
         "    return str(uuid.uuid4()).upper()",
         "",
         "",
+        "class TikTokWeb:",
+        '    """TikTok Web operations on the shared transport."""',
+        "    def __init__(self, *, request: Callable[..., Any]) -> None:",
+        "        self._request = request",
+    ]
+    for ep in endpoints:
+        if ep.path.startswith("/tiktok_web/"):
+            lines += _web_method(ep=ep, language=kind)
+    lines += [
+        "",
         f"class {mixin}({client}):",
         f'    """Generated GET endpoints for the {kind} client."""',
     ]
+    lines += [
+        "",
+        "    @property",
+        f'    def instagram(self) -> "{mixin}":',
+        '        """Instagram operations using this client."""',
+        "        return self",
+        "",
+        "    @property",
+        "    def tiktok_web(self) -> TikTokWeb:",
+        '        """TikTok Web operations using this client."""',
+        "        return TikTokWeb(request=self._request)",
+    ]
     for ep in endpoints:
+        if ep.path.startswith("/tiktok_web/"):
+            continue
         lines.append("")
         lines += _method(ep, is_async=is_async)
         if ep.paginable and ep.name not in _NON_PAGE_CURSOR_ENDPOINTS:
@@ -446,6 +608,13 @@ def _ts_iter_method(ep: Endpoint) -> list[str]:
 def _render_ts_types() -> str:
     lines = [
         TS_HEADER,
+        "export type SearchUsers = {",
+        " items: Array<{pk?: string|number; username?: string;",
+        " full_name?: string; is_private?: boolean; is_verified?: boolean;",
+        " profile_pic_url?: string}>;",
+        " next_cursor: string|null; has_more: boolean;",
+        " search_context: Record<string, string>;",
+        "};",
         "",
         "export interface Page {",
         "  items: unknown[];",
@@ -472,12 +641,25 @@ def _render_ts_endpoints(endpoints: list[Endpoint]) -> str:
         "",
         'import { BaseClient, sessionId } from "./base";',
         'import { paginate } from "./pagination";',
-        'import type { BalanceResponse, MediaIdResolution } from "./types";',
+        "import type { BalanceResponse, MediaIdResolution, "
+        'SearchUsers } from "./types";',
         "",
+        'import * as web from "./web";',
         "export class Endpoints extends BaseClient {",
+        "/** Instagram operations using this client. */",
+        "get instagram(): Endpoints {return this;}",
+        "/** TikTok Web operations using this client. */",
+        "readonly tiktokWeb = {",
     ]
     for ep in endpoints:
+        if ep.path.startswith("/tiktok_web/"):
+            lines += _web_method(ep=ep, language="ts")
+    lines.append("};")
+    for ep in endpoints:
+        if ep.path.startswith("/tiktok_web/"):
+            continue
         lines.append("")
+        lines.append("/** " + ep.summary + " GET " + ep.path + " */")
         lines += _ts_method(ep)
         if ep.paginable and ep.name not in _NON_PAGE_CURSOR_ENDPOINTS:
             lines.append("")
