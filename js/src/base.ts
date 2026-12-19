@@ -136,6 +136,7 @@ async function realSleep(seconds: number): Promise<void> {
 }
 
 export class BaseClient {
+  protected instagramPrefix = "";
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
@@ -225,7 +226,11 @@ export class BaseClient {
   }
 
   private buildUrl(path: string, params: Record<string, QueryValue>): string {
-    const url = new URL(this.baseUrl + path);
+    const prefix =
+      path.startsWith("/system/") || path.startsWith("/tiktok_web/")
+        ? ""
+        : this.instagramPrefix;
+    const url = new URL(this.baseUrl + prefix + path);
     for (const [name, value] of Object.entries(params)) {
       url.searchParams.set(name, String(value));
     }

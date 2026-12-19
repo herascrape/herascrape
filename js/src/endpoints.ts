@@ -8,7 +8,9 @@ import * as web from "./web";
 export class Endpoints extends BaseClient {
   /** Instagram operations using this client. */
   get instagram(): Endpoints {
-    return this;
+    const view: Endpoints = Object.create(this);
+    view.instagramPrefix = "/instagram";
+    return view;
   }
   /** TikTok Web operations using this client. */
   readonly tiktokWeb = {

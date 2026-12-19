@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import AsyncIterator, Callable
+from copy import copy
 from typing import Any, Literal
 
 from . import web
@@ -351,7 +352,9 @@ class AsyncEndpoints(BaseAsyncClient):
     @property
     def instagram(self) -> "AsyncEndpoints":
         """Instagram operations using this client."""
-        return self
+        view = copy(self)
+        view._instagram_prefix = "/instagram"
+        return view
 
     @property
     def tiktok_web(self) -> TikTokWeb:

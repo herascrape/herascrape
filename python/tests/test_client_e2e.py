@@ -179,7 +179,7 @@ def test_platform_clients_share_transport_and_isolate_headers() -> None:
     assert comments.url.params["cursor"] == "100"
     assert "x-doc-based" not in comments.headers
     assert "x-region" not in users.headers
-    assert users.url.path == "/search/users"
+    assert users.url.path == "/instagram/search/users"
 
 
 @pytest.mark.asyncio

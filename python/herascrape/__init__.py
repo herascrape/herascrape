@@ -22,7 +22,7 @@ from .client import Client
 from .ratelimit import RateLimit
 from .types import BalanceResponse, MediaIdResolution, Page
 
-__version__ = "0.1.13"
+__version__ = "0.2.0"
 
 __all__ = [
     "AsyncClient",

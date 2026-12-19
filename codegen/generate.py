@@ -403,6 +403,7 @@ def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
         f"from collections.abc import {abc_import}, Callable"
         if is_async
         else "from collections.abc import Callable, Iterator",
+        "from copy import copy",
         "from typing import Any, Literal",
         "",
         "from . import web",
@@ -434,7 +435,9 @@ def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
         "    @property",
         f'    def instagram(self) -> "{mixin}":',
         '        """Instagram operations using this client."""',
-        "        return self",
+        "        view = copy(self)",
+        '        view._instagram_prefix = "/instagram"',
+        "        return view",
         "",
         "    @property",
         "    def tiktok_web(self) -> TikTokWeb:",
@@ -647,7 +650,9 @@ def _render_ts_endpoints(endpoints: list[Endpoint]) -> str:
         'import * as web from "./web";',
         "export class Endpoints extends BaseClient {",
         "/** Instagram operations using this client. */",
-        "get instagram(): Endpoints {return this;}",
+        "get instagram(): Endpoints {",
+        "const view: Endpoints = Object.create(this);",
+        'view.instagramPrefix = "/instagram"; return view;}',
         "/** TikTok Web operations using this client. */",
         "readonly tiktokWeb = {",
     ]

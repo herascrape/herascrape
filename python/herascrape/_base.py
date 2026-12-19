@@ -134,6 +134,8 @@ _Client = TypeVar("_Client", bound="BaseSyncClient")
 class BaseSyncClient:
     """Synchronous transport shared by every generated endpoint method."""
 
+    _instagram_prefix = ""
+
     def __init__(
         self,
         api_key: str | None = None,
@@ -195,7 +197,12 @@ class BaseSyncClient:
     ) -> Any:
         try:
             response = self._client.request(
-                method=method, url=path, params=params, headers=headers
+                method=method,
+                url=path
+                if path.startswith(("/system/", "/tiktok_web/"))
+                else self._instagram_prefix + path,
+                params=params,
+                headers=headers,
             )
         except httpx.TransportError as exc:
             raise transport_failure(exc) from exc
@@ -217,6 +224,8 @@ _AsyncClient = TypeVar("_AsyncClient", bound="BaseAsyncClient")
 
 class BaseAsyncClient:
     """Asynchronous transport shared by every generated endpoint method."""
+
+    _instagram_prefix = ""
 
     def __init__(
         self,
@@ -279,7 +288,12 @@ class BaseAsyncClient:
     ) -> Any:
         try:
             response = await self._client.request(
-                method=method, url=path, params=params, headers=headers
+                method=method,
+                url=path
+                if path.startswith(("/system/", "/tiktok_web/"))
+                else self._instagram_prefix + path,
+                params=params,
+                headers=headers,
             )
         except httpx.TransportError as exc:
             raise transport_failure(exc) from exc

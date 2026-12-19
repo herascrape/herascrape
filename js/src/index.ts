@@ -1,4 +1,4 @@
-export const VERSION = "0.1.13";
+export const VERSION = "0.2.0";
 
 export { Client } from "./client";
 export type { ClientOptions } from "./base";
