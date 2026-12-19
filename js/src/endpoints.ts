@@ -5,6 +5,7 @@ import { paginate } from "./pagination";
 import type { BalanceResponse, MediaIdResolution } from "./types";
 
 import type * as records from "./records";
+import type * as tiktok from "./tiktok";
 import * as web from "./web";
 export class Endpoints extends BaseClient {
   /** Instagram operations using this client. */
@@ -231,6 +232,307 @@ export class Endpoints extends BaseClient {
         method: "get",
         path: `/tiktok_web/posts/${web.segment(opts.id)}`,
         headers: web.headers(opts),
+      }),
+  };
+  /** TikTok operations using this client. */
+  readonly tiktok = {
+    /** Search. USD 0.0006 per successful call. Optional two-letter region code. Reuse the search ID with the next cursor. GET /tiktok/search */
+    search: (opts: {
+      offset?: number;
+      keyword: string;
+      type?:
+        | "top"
+        | "videos"
+        | "users"
+        | "live"
+        | "hashtags"
+        | "music"
+        | "photos"
+        | "places";
+      sortType?: string;
+      publishTime?: string;
+      searchId?: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Search> =>
+      this.request<tiktok.Search>({
+        method: "get",
+        path: `/tiktok/search`,
+        headers: web.headers(opts),
+        searchParams: {
+          offset: opts.offset,
+          keyword: opts.keyword,
+          type: opts.type,
+          sort_type: opts.sortType,
+          publish_time: opts.publishTime,
+          search_id: opts.searchId,
+          cursor: opts.cursor,
+          count: opts.count,
+        },
+      }),
+    /** Search suggestions. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/search/suggestions */
+    searchSuggestions: (opts: {
+      keyword: string;
+      region?: string;
+    }): Promise<tiktok.Suggestions> =>
+      this.request<tiktok.Suggestions>({
+        method: "get",
+        path: `/tiktok/search/suggestions`,
+        headers: web.headers(opts),
+        searchParams: { keyword: opts.keyword },
+      }),
+    /** Post details. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/posts/{id} */
+    getPost: (opts: { id: string; region?: string }): Promise<tiktok.Post> =>
+      this.request<tiktok.Post>({
+        method: "get",
+        path: `/tiktok/posts/${web.segment(opts.id)}`,
+        headers: web.headers(opts),
+      }),
+    /** Comments. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/posts/{id}/comments */
+    getComments: (opts: {
+      id: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Comments> =>
+      this.request<tiktok.Comments>({
+        method: "get",
+        path: `/tiktok/posts/${web.segment(opts.id)}/comments`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
+      }),
+    /** Get profile. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier} */
+    getUser: (opts: {
+      identifier: string;
+      region?: string;
+    }): Promise<tiktok.User> =>
+      this.request<tiktok.User>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}`,
+        headers: web.headers(opts),
+      }),
+    /** Profile posts. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/posts */
+    getUserPosts: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Posts> =>
+      this.request<tiktok.Posts>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/posts`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
+      }),
+    /** Stories. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/stories */
+    getStories: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Stories> =>
+      this.request<tiktok.Stories>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/stories`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
+      }),
+    /** Reposts. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/reposts */
+    getUserReposts: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Posts> =>
+      this.request<tiktok.Posts>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/reposts`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
+      }),
+    /** Liked posts. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/liked */
+    getLikedPosts: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Posts> =>
+      this.request<tiktok.Posts>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/liked`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
+      }),
+    /** Playlists. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/playlists */
+    getPlaylists: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Playlists> =>
+      this.request<tiktok.Playlists>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/playlists`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
+      }),
+    /** Followers. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/followers */
+    getFollowers: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      maxTime?: number;
+      pageToken?: string;
+      query?: string;
+      region?: string;
+    }): Promise<tiktok.Users> =>
+      this.request<tiktok.Users>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/followers`,
+        headers: web.headers(opts),
+        searchParams: {
+          cursor: opts.cursor,
+          count: opts.count,
+          max_time: opts.maxTime,
+          page_token: opts.pageToken,
+          query: opts.query,
+        },
+      }),
+    /** Following. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/following */
+    getFollowing: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      maxTime?: number;
+      pageToken?: string;
+      query?: string;
+      region?: string;
+    }): Promise<tiktok.Users> =>
+      this.request<tiktok.Users>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/following`,
+        headers: web.headers(opts),
+        searchParams: {
+          cursor: opts.cursor,
+          count: opts.count,
+          max_time: opts.maxTime,
+          page_token: opts.pageToken,
+          query: opts.query,
+        },
+      }),
+    /** Suggested creators. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/suggested */
+    getSuggestedUsers: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Users> =>
+      this.request<tiktok.Users>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/suggested`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
+      }),
+    /** Short dramas. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/drama_list */
+    getDramaList: (opts: {
+      identifier: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Dramas> =>
+      this.request<tiktok.Dramas>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/drama_list`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
+      }),
+    /** Current LIVE room by host. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/users/{identifier}/livestream */
+    getLivestream: (opts: {
+      identifier: string;
+      region?: string;
+    }): Promise<tiktok.Live> =>
+      this.request<tiktok.Live>({
+        method: "get",
+        path: `/tiktok/users/${web.segment(opts.identifier)}/livestream`,
+        headers: web.headers(opts),
+      }),
+    /** LIVE room by room ID. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/live/{room_id} */
+    getLiveRoom: (opts: {
+      roomId: string;
+      region?: string;
+    }): Promise<tiktok.Live> =>
+      this.request<tiktok.Live>({
+        method: "get",
+        path: `/tiktok/live/${web.segment(opts.roomId)}`,
+        headers: web.headers(opts),
+      }),
+    /** Sound info. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/music/{id} */
+    getMusic: (opts: { id: string; region?: string }): Promise<tiktok.Music> =>
+      this.request<tiktok.Music>({
+        method: "get",
+        path: `/tiktok/music/${web.segment(opts.id)}`,
+        headers: web.headers(opts),
+      }),
+    /** Sound videos. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/music/{id}/posts */
+    getMusicPosts: (opts: {
+      id: string;
+      fresh?: boolean;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Posts> =>
+      this.request<tiktok.Posts>({
+        method: "get",
+        path: `/tiktok/music/${web.segment(opts.id)}/posts`,
+        headers: web.headers(opts),
+        searchParams: {
+          fresh: opts.fresh,
+          cursor: opts.cursor,
+          count: opts.count,
+        },
+      }),
+    /** Hashtag info. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/hashtag/{id} */
+    getHashtag: (opts: {
+      id: string;
+      region?: string;
+    }): Promise<tiktok.Hashtag> =>
+      this.request<tiktok.Hashtag>({
+        method: "get",
+        path: `/tiktok/hashtag/${web.segment(opts.id)}`,
+        headers: web.headers(opts),
+      }),
+    /** Hashtag videos. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/hashtag/{id}/posts */
+    getHashtagPosts: (opts: {
+      id: string;
+      fresh?: boolean;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Posts> =>
+      this.request<tiktok.Posts>({
+        method: "get",
+        path: `/tiktok/hashtag/${web.segment(opts.id)}/posts`,
+        headers: web.headers(opts),
+        searchParams: {
+          fresh: opts.fresh,
+          cursor: opts.cursor,
+          count: opts.count,
+        },
+      }),
+    /** Comment replies. USD 0.0006 per successful call. Optional two-letter region code. GET /tiktok/posts/{id}/comments/{comment_id}/replies */
+    getCommentReplies: (opts: {
+      id: string;
+      commentId: string;
+      cursor?: string;
+      count?: number;
+      region?: string;
+    }): Promise<tiktok.Comments> =>
+      this.request<tiktok.Comments>({
+        method: "get",
+        path: `/tiktok/posts/${web.segment(opts.id)}/comments/${web.segment(opts.commentId)}/replies`,
+        headers: web.headers(opts),
+        searchParams: { cursor: opts.cursor, count: opts.count },
       }),
   };
 

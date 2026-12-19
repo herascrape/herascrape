@@ -1,10 +1,9 @@
-# herascrape: Instagram and TikTok Web API client for Python
+# herascrape: Instagram, TikTok and TikTok Web API client for Python
 
 `herascrape` is the official Python client for
-[herascrape](https://herascrape.com/?utm_source=pypi&utm_medium=readme&utm_campaign=herascrape), a hosted Instagram scraper API. It reads
-Instagram's private API for you and hands back Instagram's own JSON: profiles,
-followers, posts, reels, comments, hashtags, locations, audio, stories and
-search. You do not manage the accounts, devices or proxies.
+[herascrape](https://herascrape.com/?utm_source=pypi&utm_medium=readme&utm_campaign=herascrape).
+Read public profiles, posts, followers, comments and hashtags from Instagram,
+TikTok and TikTok Web with one API key.
 
 ```python
 from herascrape import Client
@@ -18,7 +17,7 @@ for follower in client.iter_user_followers(user["pk"], max_items=100):
     print(follower["username"])
 ```
 
-- Instagram and TikTok Web endpoints, one method each, plus lazy `iter_*` paginators for the lists.
+- Instagram, TikTok and TikTok Web endpoints, one method each. Instagram lists also support lazy pagination where available.
 - Sync (`Client`) and async (`AsyncClient`) with the same surface.
 - Typed exception hierarchy: `NotFoundError`, `PrivateAccountError`,
   `RateLimitError` and the rest.
@@ -31,24 +30,27 @@ this library's reference.
 
 ## Platform clients
 
-Instagram and [TikTok Web](https://herascrape.com/docs/api/tiktok) share a key,
-balance and rate limiter. Existing top-level Instagram calls still work.
-Use numeric IDs for TikTok posts. Standard Web requests cost $0.0005 on
-success. Page-based post detail costs $0.00055 total.
+Instagram, [TikTok](https://herascrape.com/docs/api/tiktok-api) and
+[TikTok Web](https://herascrape.com/docs/api/tiktok) share a key, balance
+and rate limiter. Existing top-level Instagram calls still work.
+Set `HERASCRAPE_API_KEY` in your environment before running the examples.
+
+Standard TikTok calls cost $0.60 per 1,000 successful requests. TikTok Web
+costs $0.50 per 1,000, or $0.55 per 1,000 page-based post detail calls. See
+[TikTok pricing](https://herascrape.com/docs/getting-started/pricing#tiktok) for billing exceptions.
 
 ```python
 from herascrape import Client
 
 with Client() as client:
     users = client.instagram.search_users(query="travel")
-    post = client.tiktok_web.get_post(id="7340000000000000000")
-    video = post["itemInfo"]["itemStruct"].get("video")
-    duration = video.get("duration") if video else None
-    comments = client.tiktok_web.get_comments(id="7340000000000000000", region="BR")
+    posts = client.tiktok.get_user_posts(identifier="jakepaul", count=5)
+    web = client.tiktok_web.get_user_posts(identifier="jakepaul", count=5)
+    print(posts.get("aweme_list"), web.get("itemList"))
 ```
 
 `AsyncClient` exposes the same methods with `await`. Pass `doc_based=True`
-to `get_post` for page-based detail.
+to `client.tiktok_web.get_post` for page-based detail.
 
 ## Install
 
@@ -181,6 +183,26 @@ Other constructor options: `timeout` (seconds, default 10), `max_retries`, and
 `base_url` (default `https://api.herascrape.com`).
 
 ## Endpoints
+
+### TikTok and TikTok Web
+
+`client.tiktok` provides all 21 methods below. The Web client
+(`client.tiktok_web`) shares the first 19.
+Use a creator identifier for LIVE by host and a numeric room ID for a
+specific broadcast. Keep IDs and cursors as strings. For older posts,
+pass TikTok’s `max_cursor` or TikTok Web’s `cursor` to the next call on
+the same client as `cursor`.
+
+| Group | Python |
+| --- | --- |
+| Creators | `get_user`, `get_user_posts`, `get_user_reposts`, `get_suggested_users` |
+| Lists | `get_followers`, `get_following`, `get_liked_posts`, `get_playlists`, `get_stories`, `get_drama_list` |
+| Posts and comments | `get_post`, `get_comments`, `get_comment_replies` |
+| Music and hashtags | `get_music`, `get_music_posts`, `get_hashtag`, `get_hashtag_posts` |
+| Search and LIVE room by ID | `search`, `get_live_room` |
+| TikTok only | `search_suggestions`, `get_livestream` |
+
+### Instagram endpoints
 
 The Instagram endpoints are `GET`s. The full table with paths is in the
 [repository README](https://github.com/herascrape/herascrape#endpoints).

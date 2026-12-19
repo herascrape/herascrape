@@ -1,7 +1,7 @@
 ---
 myst:
   html_meta:
-    description: "API reference for the herascrape Python client: Client and AsyncClient methods for all 43 Instagram API endpoints, exceptions, and types."
+    description: "API reference for the herascrape Python client: Client and AsyncClient methods for Instagram, TikTok and TikTok Web, exceptions, and types."
 ---
 
 # Reference
@@ -18,10 +18,10 @@ errors
 types
 ```
 
-The two client classes carry the same 43 endpoint methods and the same
-`iter_*` helpers; {class}`~herascrape.AsyncClient` returns awaitables and
-async iterators. Method names are the endpoint path in `snake_case`, and each
-method's docstring names the path it calls.
+The two client classes carry the same endpoint methods and Instagram
+`iter_*` helpers. {class}`~herascrape.AsyncClient` returns awaitables and
+async iterators. See the [TikTok method list](../tiktok.md) for the two
+TikTok namespaces.
 
 Every name is in the {ref}`index <genindex>`, which is the fastest way to
 find a method when you already know what you are looking for.

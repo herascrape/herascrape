@@ -77,3 +77,19 @@ PATH_METHOD_NAMES: dict[str, str] = {
     "/system/health": "health",
     "/system/balance": "balance",
 }
+
+PATH_METHOD_NAMES.update(
+    {
+        path.replace("/tiktok_web/", "/tiktok/"): name.replace(
+            "tiktok_web_", "tiktok_"
+        )
+        for path, name in PATH_METHOD_NAMES.items()
+        if path.startswith("/tiktok_web/")
+    }
+)
+PATH_METHOD_NAMES.update(
+    {
+        "/tiktok/users/{identifier}/livestream": "tiktok_get_livestream",
+        "/tiktok/search/suggestions": "tiktok_search_suggestions",
+    }
+)

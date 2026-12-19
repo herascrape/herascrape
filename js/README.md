@@ -1,10 +1,9 @@
-# herascrape: Instagram and TikTok Web API client for TypeScript & JavaScript
+# herascrape: Instagram, TikTok and TikTok Web API client for TypeScript & JavaScript
 
 `herascrape` is the official TypeScript/JavaScript client for
-[herascrape](https://herascrape.com/?utm_source=npm&utm_medium=readme&utm_campaign=herascrape), a hosted Instagram scraper API. It reads
-Instagram's public data for you and hands back Instagram's own JSON: profiles,
-followers, posts, reels, comments, hashtags, locations, audio, stories and
-search. You do not manage the accounts, devices or proxies.
+[herascrape](https://herascrape.com/?utm_source=npm&utm_medium=readme&utm_campaign=herascrape).
+Read public profiles, posts, followers, comments and hashtags from Instagram,
+TikTok and TikTok Web with one API key.
 
 ```ts
 import { Client } from "herascrape";
@@ -22,7 +21,7 @@ for await (const follower of client.iterUserFollowers({
 }
 ```
 
-- Instagram and TikTok Web endpoints, one method each, plus lazy `iter*` async iterators for lists.
+- Instagram, TikTok and TikTok Web endpoints, one method each. Instagram lists also support lazy pagination where available.
 - Async-only, built on the native `fetch` API. No runtime dependencies.
 - Ships ESM, CommonJS and TypeScript declarations. Node 18+.
 - Typed exception hierarchy: `NotFoundError`, `PrivateAccountError`,
@@ -33,21 +32,27 @@ Documentation: [herascrape.com/docs](https://herascrape.com/docs?utm_source=npm&
 
 ## Platform clients
 
-Instagram and [TikTok Web](https://herascrape.com/docs/api/tiktok) share a key,
-balance and rate limiter. Existing top-level Instagram calls still work.
-Use numeric IDs for TikTok posts. Standard Web requests cost $0.0005 on
-success. Page-based post detail costs $0.00055 total.
+Instagram, [TikTok](https://herascrape.com/docs/api/tiktok-api) and
+[TikTok Web](https://herascrape.com/docs/api/tiktok) share a key, balance
+and rate limiter. Existing top-level Instagram calls still work.
+Set `HERASCRAPE_API_KEY` in your environment before running the examples.
+
+Standard TikTok calls cost $0.60 per 1,000 successful requests. TikTok Web
+costs $0.50 per 1,000, or $0.55 per 1,000 page-based post detail calls. See
+[TikTok pricing](https://herascrape.com/docs/getting-started/pricing#tiktok) for billing exceptions.
 
 ```ts
 import { Client } from "herascrape";
 
 const client = new Client();
 const users = await client.instagram.searchUsers({ query: "travel" });
-const post = await client.tiktokWeb.getPost({ id: "7340000000000000000" });
-const duration = post.itemInfo.itemStruct.video?.duration;
+const options = { identifier: "jakepaul", count: 5 };
+const posts = await client.tiktok.getUserPosts(options);
+const web = await client.tiktokWeb.getUserPosts(options);
+console.log(posts.aweme_list, web.itemList);
 ```
 
-Pass `docBased: true` to `getPost` for page-based detail.
+Pass `docBased: true` to `client.tiktokWeb.getPost` for page-based detail.
 
 ## Install
 
@@ -167,6 +172,26 @@ Other constructor options: `timeout` (seconds, default 10), `maxRetries`, and
 `baseUrl` (default `https://api.herascrape.com`).
 
 ## Endpoints
+
+### TikTok and TikTok Web
+
+`client.tiktok` provides all 21 methods below. The Web client
+(`client.tiktokWeb`) shares the first 19.
+Use a creator identifier for LIVE by host and a numeric room ID for a
+specific broadcast. Keep IDs and cursors as strings. For older posts,
+pass TikTok’s `max_cursor` or TikTok Web’s `cursor` to the next call on
+the same client as `cursor`.
+
+| Group | TypeScript |
+| --- | --- |
+| Creators | `getUser`, `getUserPosts`, `getUserReposts`, `getSuggestedUsers` |
+| Lists | `getFollowers`, `getFollowing`, `getLikedPosts`, `getPlaylists`, `getStories`, `getDramaList` |
+| Posts and comments | `getPost`, `getComments`, `getCommentReplies` |
+| Music and hashtags | `getMusic`, `getMusicPosts`, `getHashtag`, `getHashtagPosts` |
+| Search and LIVE room by ID | `search`, `getLiveRoom` |
+| TikTok only | `searchSuggestions`, `getLivestream` |
+
+### Instagram endpoints
 
 The Instagram endpoints are `GET`s, grouped below. Paginable list endpoints also get a
 matching `iter*` async iterator.

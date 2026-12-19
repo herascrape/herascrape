@@ -4964,6 +4964,1575 @@
         ],
         "x-price-usd": "0.0005"
       }
+    },
+    "/tiktok/search": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Search",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_search_tiktok_search_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "top",
+                "videos",
+                "users",
+                "live",
+                "hashtags",
+                "music",
+                "photos",
+                "places"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort_type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "publish_time",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "search_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/search/suggestions": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Search suggestions",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_search_suggestions_tiktok_search_suggestions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/posts/{id}": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Post details",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_posts_id_tiktok_posts__id__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,22}$",
+              "description": "Numeric post ID."
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/posts/{id}/comments": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Comments",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_posts_id_comments_tiktok_posts__id__comments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,22}$",
+              "description": "Numeric post ID."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Get profile",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_tiktok_users__identifier__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/posts": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Profile posts",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_posts_tiktok_users__identifier__posts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/stories": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Stories",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_stories_tiktok_users__identifier__stories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/reposts": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Reposts",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_reposts_tiktok_users__identifier__reposts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/liked": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Liked posts",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_liked_tiktok_users__identifier__liked_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/playlists": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Playlists",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_playlists_tiktok_users__identifier__playlists_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/followers": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Followers",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_followers_tiktok_users__identifier__followers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_time",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Filter the current page of accounts."
+            }
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/following": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Following",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_following_tiktok_users__identifier__following_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_time",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Filter the current page of accounts."
+            }
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/suggested": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Suggested creators",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_suggested_tiktok_users__identifier__suggested_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/drama_list": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Short dramas",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_drama_list_tiktok_users__identifier__drama_list_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/users/{identifier}/livestream": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Current LIVE room by host",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_users_identifier_livestream_tiktok_users__identifier__livestream_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:@?[a-zA-Z0-9_][a-zA-Z0-9_.]{0,23}|MS4w[A-Za-z0-9_=-]{12,160})$",
+              "description": "Handle, @handle, numeric user ID or sec_uid."
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/live/{room_id}": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "LIVE room by room ID",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_live_room_id_tiktok_live__room_id__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "room_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,22}$",
+              "description": "Numeric room ID."
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/music/{id}": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Sound info",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_music_id_tiktok_music__id__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,22}$",
+              "description": "Numeric music ID."
+            }
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/music/{id}/posts": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Sound videos",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_music_id_posts_tiktok_music__id__posts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,22}$",
+              "description": "Numeric music ID."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/hashtag/{id}": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Hashtag info",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_hashtag_id_tiktok_hashtag__id__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Hashtag without # or numeric hashtag ID."
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/hashtag/{id}/posts": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Hashtag videos",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_hashtag_id_posts_tiktok_hashtag__id__posts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Hashtag without # or numeric hashtag ID."
+            }
+          },
+          {
+            "in": "query",
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
+    },
+    "/tiktok/posts/{id}/comments/{comment_id}/replies": {
+      "get": {
+        "tags": [
+          "TikTok"
+        ],
+        "summary": "Comment replies",
+        "description": "USD 0.0006 per successful call.",
+        "operationId": "tiktok_posts_id_comments_comment_id_replies_tiktok_posts__id__comments__comment_id__replies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,22}$",
+              "description": "Numeric post ID."
+            }
+          },
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,22}$",
+              "description": "Numeric comment ID."
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Region",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "required": false
+          }
+        ],
+        "x-price-usd": "0.0006"
+      }
     }
   },
   "components": {

@@ -199,7 +199,7 @@ class BaseSyncClient:
             response = self._client.request(
                 method=method,
                 url=path
-                if path.startswith(("/system/", "/tiktok_web/"))
+                if path.startswith(("/system/", "/tiktok_web/", "/tiktok/"))
                 else self._instagram_prefix + path,
                 params=params,
                 headers=headers,
@@ -290,7 +290,7 @@ class BaseAsyncClient:
             response = await self._client.request(
                 method=method,
                 url=path
-                if path.startswith(("/system/", "/tiktok_web/"))
+                if path.startswith(("/system/", "/tiktok_web/", "/tiktok/"))
                 else self._instagram_prefix + path,
                 params=params,
                 headers=headers,

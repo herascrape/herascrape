@@ -292,9 +292,22 @@ _WEB_TYPES = {
 }
 
 
-def _web_method(*, ep: Endpoint, language: str) -> list[str]:
-    name = ep.name.removeprefix("tiktok_web_")
-    result = "web." + _WEB_TYPES[name]
+_TIKTOK_TYPES = {
+    **_WEB_TYPES,
+    "get_stories": "Stories",
+    "get_livestream": "Live",
+    "search_suggestions": "Suggestions",
+}
+_TIKTOK_PREFIXES = ("/tiktok_web/", "/tiktok/")
+
+
+def _tiktok_method(*, ep: Endpoint, language: str) -> list[str]:
+    if ep.path.startswith("/tiktok_web/"):
+        name = ep.name.removeprefix("tiktok_web_")
+        result = "web." + _WEB_TYPES[name]
+    else:
+        name = ep.name.removeprefix("tiktok_")
+        result = "tiktok." + _TIKTOK_TYPES[name]
     path = ep.path
     doc = f"{ep.summary}. {ep.description}"
     headers = []
@@ -409,7 +422,7 @@ def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
         "from copy import copy",
         "from typing import Any, Literal, cast",
         "",
-        "from . import records, web",
+        "from . import records, tiktok, web",
         f"from ._base import {client}",
         f"from ._pagination import Page, {paginate_fn}",
         "from .records import Record",
@@ -420,14 +433,21 @@ def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
         "    return str(uuid.uuid4()).upper()",
         "",
         "",
-        "class TikTokWeb:",
-        '    """TikTok Web operations on the shared transport."""',
-        "    def __init__(self, *, request: Callable[..., Any]) -> None:",
-        "        self._request = request",
     ]
-    for ep in endpoints:
-        if ep.path.startswith("/tiktok_web/"):
-            lines += _web_method(ep=ep, language=kind)
+    for namespace, label, path in (
+        ("TikTokWeb", "TikTok Web", "/tiktok_web/"),
+        ("TikTok", "TikTok", "/tiktok/"),
+    ):
+        lines += [
+            f"class {namespace}:",
+            f'    """{label} operations on the shared transport."""',
+            "    def __init__(self, *, request: Callable[..., Any]) -> None:",
+            "        self._request = request",
+        ]
+        for ep in endpoints:
+            if ep.path.startswith(path):
+                lines += _tiktok_method(ep=ep, language=kind)
+        lines.append("")
     lines += [
         "",
         f"class {mixin}({client}):",
@@ -446,9 +466,14 @@ def _render_module(*, is_async: bool, endpoints: list[Endpoint]) -> str:
         "    def tiktok_web(self) -> TikTokWeb:",
         '        """TikTok Web operations using this client."""',
         "        return TikTokWeb(request=self._request)",
+        "",
+        "    @property",
+        "    def tiktok(self) -> TikTok:",
+        '        """TikTok operations using this client."""',
+        "        return TikTok(request=self._request)",
     ]
     for ep in endpoints:
-        if ep.path.startswith("/tiktok_web/"):
+        if ep.path.startswith(_TIKTOK_PREFIXES):
             continue
         lines.append("")
         lines += _method(ep, is_async=is_async)
@@ -644,21 +669,28 @@ def _render_ts_endpoints(endpoints: list[Endpoint]) -> str:
         'import type { BalanceResponse, MediaIdResolution, } from "./types";',
         "",
         'import type * as records from "./records";',
+        'import type * as tiktok from "./tiktok";',
         'import * as web from "./web";',
         "export class Endpoints extends BaseClient {",
         "/** Instagram operations using this client. */",
         "get instagram(): Endpoints {",
         "const view: Endpoints = Object.create(this);",
         'view.instagramPrefix = "/instagram"; return view;}',
-        "/** TikTok Web operations using this client. */",
-        "readonly tiktokWeb = {",
     ]
+    for namespace, label, path in (
+        ("tiktokWeb", "TikTok Web", "/tiktok_web/"),
+        ("tiktok", "TikTok", "/tiktok/"),
+    ):
+        lines += [
+            f"/** {label} operations using this client. */",
+            f"readonly {namespace} = {{",
+        ]
+        for ep in endpoints:
+            if ep.path.startswith(path):
+                lines += _tiktok_method(ep=ep, language="ts")
+        lines.append("};")
     for ep in endpoints:
-        if ep.path.startswith("/tiktok_web/"):
-            lines += _web_method(ep=ep, language="ts")
-    lines.append("};")
-    for ep in endpoints:
-        if ep.path.startswith("/tiktok_web/"):
+        if ep.path.startswith(_TIKTOK_PREFIXES):
             continue
         lines.append("")
         lines.append("/** " + ep.summary + " GET " + ep.path + " */")

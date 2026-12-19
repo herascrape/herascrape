@@ -191,3 +191,23 @@ async def test_async_web_search_preserves_paging() -> None:
         )
     assert page.get("data") == []
     assert script.requests[0].url.params["cursor"] == "12345678901234567890"
+
+
+def test_tiktok_routes_preserve_native_data_and_paging() -> None:
+    script = Script(
+        _ok(data={"data": {"id_str": "7721099719082035998"}}),
+        _ok(data={"followers": []}),
+    )
+    with _client(script=script) as client:
+        live = client.tiktok.get_livestream(identifier="@creator", region="br")
+        room = live.get("data")
+        assert room and room.get("id_str") == "7721099719082035998"
+        client.tiktok.get_followers(
+            identifier="creator", page_token="abc+123=", query="sample"
+        )
+    live_request, followers = script.requests
+    assert live_request.url.path == "/tiktok/users/@creator/livestream"
+    assert live_request.headers["x-region"] == "BR"
+    assert "x-region" not in followers.headers
+    assert followers.url.params["page_token"] == "abc+123="
+    assert followers.url.params["query"] == "sample"

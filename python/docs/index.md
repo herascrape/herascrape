@@ -1,16 +1,15 @@
 ---
 myst:
   html_meta:
-    description: "Python client for the herascrape Instagram API. 43 GET endpoints as typed methods, sync and async, cursor pagination helpers, typed errors, one dependency."
+    description: "Call Instagram, TikTok and TikTok Web from Python with synchronous and asynchronous clients, typed methods and typed errors."
 ---
 
 # herascrape Python client
 
 `herascrape` is the official Python client for
-[herascrape](https://herascrape.com/?utm_source=readthedocs&utm_medium=docs&utm_campaign=herascrape), a hosted Instagram API. The service runs
-the accounts, devices and proxies and reads Instagram's private API. The client
-turns each of its 43 `GET` endpoints into one method and hands back Instagram's
-own JSON.
+[herascrape](https://herascrape.com/?utm_source=readthedocs&utm_medium=docs&utm_campaign=herascrape). Use one API key with
+`client.instagram`, `client.tiktok` and `client.tiktok_web`. Existing Instagram
+methods remain available directly on the client.
 
 These pages are the **library reference**: the classes, methods, exceptions and
 constructor options that ship in the package. The service is documented
@@ -42,17 +41,16 @@ for follower in client.iter_user_followers(user["pk"], max_items=100):
     print(follower["username"])
 ```
 
-Methods return the response payload as a plain `dict`, exactly as Instagram
-sent it. Responses are not remodelled, so a field Instagram adds reaches you
-without waiting for a client release. The shapes are Instagram's, so read an
-endpoint's *What comes back* section in the
-[service docs](https://herascrape.com/docs?utm_source=readthedocs&utm_medium=docs&utm_campaign=herascrape) before mapping fields.
+The client unwraps the response payload. Access its fields directly on the
+returned dictionary. The same operation can return different keys across
+platforms. See the [TikTok examples](tiktok.md) for both response shapes.
 
 ```{toctree}
 :maxdepth: 2
 :caption: Guides
 
 quickstart
+tiktok
 pagination
 error-handling
 rate-limits

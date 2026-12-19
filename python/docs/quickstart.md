@@ -1,7 +1,7 @@
 ---
 myst:
   html_meta:
-    description: "Install the herascrape Python client, authenticate with an API key, and make sync and async calls to the Instagram API."
+    description: "Install the herascrape Python client, authenticate with an API key, and make sync and async calls to Instagram, TikTok and TikTok Web."
 ---
 
 # Quickstart
@@ -41,7 +41,9 @@ out of source control.
 Billing is per successful call. Failed calls are not billed. `balance()` and
 `resolve_media()` never reach Instagram and are free.
 
-## Call an endpoint
+For creator profiles and videos, see [TikTok and TikTok Web](tiktok.md).
+
+## Call an Instagram endpoint
 
 Path parameters are positional, query parameters are keyword-only:
 

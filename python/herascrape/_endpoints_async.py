@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator, Callable
 from copy import copy
 from typing import Any, Literal, cast
 
-from . import records, web
+from . import records, tiktok, web
 from ._base import BaseAsyncClient
 from ._pagination import Page, apaginate
 from .records import Record
@@ -346,6 +346,437 @@ class TikTokWeb:
         )
 
 
+class TikTok:
+    """TikTok operations on the shared transport."""
+
+    def __init__(self, *, request: Callable[..., Any]) -> None:
+        self._request = request
+
+    async def search(
+        self,
+        *,
+        offset: int | None = None,
+        keyword: str,
+        type: Literal[
+            "top",
+            "videos",
+            "users",
+            "live",
+            "hashtags",
+            "music",
+            "photos",
+            "places",
+        ]
+        | None = None,
+        sort_type: str | None = None,
+        publish_time: str | None = None,
+        search_id: str | None = None,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Search:
+        """Search. USD 0.0006 per successful call. Optional two-letter region
+        code. Reuse the search ID with the next cursor.
+
+        GET /tiktok/search
+        """
+        return await self._request(
+            method="get",
+            path="/tiktok/search",
+            headers=web.headers(region=region),
+            params={
+                "offset": offset,
+                "keyword": keyword,
+                "type": type,
+                "sort_type": sort_type,
+                "publish_time": publish_time,
+                "search_id": search_id,
+                "cursor": cursor,
+                "count": count,
+            },
+        )
+
+    async def search_suggestions(
+        self, *, keyword: str, region: str | None = None
+    ) -> tiktok.Suggestions:
+        """Search suggestions. USD 0.0006 per successful call. Optional
+        two-letter region code.
+
+        GET /tiktok/search/suggestions
+        """
+        return await self._request(
+            method="get",
+            path="/tiktok/search/suggestions",
+            headers=web.headers(region=region),
+            params={"keyword": keyword},
+        )
+
+    async def get_post(
+        self, id: str, *, region: str | None = None
+    ) -> tiktok.Post:
+        """Post details. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/posts/{id}
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/posts/{web.segment(value=id)}",
+            headers=web.headers(region=region),
+        )
+
+    async def get_comments(
+        self,
+        id: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Comments:
+        """Comments. USD 0.0006 per successful call. Optional two-letter region
+        code.
+
+        GET /tiktok/posts/{id}/comments
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/posts/{web.segment(value=id)}/comments",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+    async def get_user(
+        self, identifier: str, *, region: str | None = None
+    ) -> tiktok.User:
+        """Get profile. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/users/{identifier}
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}",
+            headers=web.headers(region=region),
+        )
+
+    async def get_user_posts(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Posts:
+        """Profile posts. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/users/{identifier}/posts
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/posts",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+    async def get_stories(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Stories:
+        """Stories. USD 0.0006 per successful call. Optional two-letter region
+        code.
+
+        GET /tiktok/users/{identifier}/stories
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/stories",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+    async def get_user_reposts(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Posts:
+        """Reposts. USD 0.0006 per successful call. Optional two-letter region
+        code.
+
+        GET /tiktok/users/{identifier}/reposts
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/reposts",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+    async def get_liked_posts(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Posts:
+        """Liked posts. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/users/{identifier}/liked
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/liked",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+    async def get_playlists(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Playlists:
+        """Playlists. USD 0.0006 per successful call. Optional two-letter region
+        code.
+
+        GET /tiktok/users/{identifier}/playlists
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/playlists",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+    async def get_followers(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        max_time: int | None = None,
+        page_token: str | None = None,
+        query: str | None = None,
+        region: str | None = None,
+    ) -> tiktok.Users:
+        """Followers. USD 0.0006 per successful call. Optional two-letter region
+        code.
+
+        GET /tiktok/users/{identifier}/followers
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/followers",
+            headers=web.headers(region=region),
+            params={
+                "cursor": cursor,
+                "count": count,
+                "max_time": max_time,
+                "page_token": page_token,
+                "query": query,
+            },
+        )
+
+    async def get_following(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        max_time: int | None = None,
+        page_token: str | None = None,
+        query: str | None = None,
+        region: str | None = None,
+    ) -> tiktok.Users:
+        """Following. USD 0.0006 per successful call. Optional two-letter region
+        code.
+
+        GET /tiktok/users/{identifier}/following
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/following",
+            headers=web.headers(region=region),
+            params={
+                "cursor": cursor,
+                "count": count,
+                "max_time": max_time,
+                "page_token": page_token,
+                "query": query,
+            },
+        )
+
+    async def get_suggested_users(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Users:
+        """Suggested creators. USD 0.0006 per successful call. Optional
+        two-letter region code.
+
+        GET /tiktok/users/{identifier}/suggested
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/suggested",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+    async def get_drama_list(
+        self,
+        identifier: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Dramas:
+        """Short dramas. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/users/{identifier}/drama_list
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/drama_list",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+    async def get_livestream(
+        self, identifier: str, *, region: str | None = None
+    ) -> tiktok.Live:
+        """Current LIVE room by host. USD 0.0006 per successful call. Optional
+        two-letter region code.
+
+        GET /tiktok/users/{identifier}/livestream
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/users/{web.segment(value=identifier)}/livestream",
+            headers=web.headers(region=region),
+        )
+
+    async def get_live_room(
+        self, room_id: str, *, region: str | None = None
+    ) -> tiktok.Live:
+        """LIVE room by room ID. USD 0.0006 per successful call. Optional
+        two-letter region code.
+
+        GET /tiktok/live/{room_id}
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/live/{web.segment(value=room_id)}",
+            headers=web.headers(region=region),
+        )
+
+    async def get_music(
+        self, id: str, *, region: str | None = None
+    ) -> tiktok.Music:
+        """Sound info. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/music/{id}
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/music/{web.segment(value=id)}",
+            headers=web.headers(region=region),
+        )
+
+    async def get_music_posts(
+        self,
+        id: str,
+        *,
+        fresh: bool | None = None,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Posts:
+        """Sound videos. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/music/{id}/posts
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/music/{web.segment(value=id)}/posts",
+            headers=web.headers(region=region),
+            params={"fresh": fresh, "cursor": cursor, "count": count},
+        )
+
+    async def get_hashtag(
+        self, id: str, *, region: str | None = None
+    ) -> tiktok.Hashtag:
+        """Hashtag info. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/hashtag/{id}
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/hashtag/{web.segment(value=id)}",
+            headers=web.headers(region=region),
+        )
+
+    async def get_hashtag_posts(
+        self,
+        id: str,
+        *,
+        fresh: bool | None = None,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Posts:
+        """Hashtag videos. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/hashtag/{id}/posts
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/hashtag/{web.segment(value=id)}/posts",
+            headers=web.headers(region=region),
+            params={"fresh": fresh, "cursor": cursor, "count": count},
+        )
+
+    async def get_comment_replies(
+        self,
+        id: str,
+        comment_id: str,
+        *,
+        cursor: str | None = None,
+        count: int | None = None,
+        region: str | None = None,
+    ) -> tiktok.Comments:
+        """Comment replies. USD 0.0006 per successful call. Optional two-letter
+        region code.
+
+        GET /tiktok/posts/{id}/comments/{comment_id}/replies
+        """
+        return await self._request(
+            method="get",
+            path=f"/tiktok/posts/{web.segment(value=id)}/comments/{web.segment(value=comment_id)}/replies",
+            headers=web.headers(region=region),
+            params={"cursor": cursor, "count": count},
+        )
+
+
 class AsyncEndpoints(BaseAsyncClient):
     """Generated GET endpoints for the async client."""
 
@@ -360,6 +791,11 @@ class AsyncEndpoints(BaseAsyncClient):
     def tiktok_web(self) -> TikTokWeb:
         """TikTok Web operations using this client."""
         return TikTokWeb(request=self._request)
+
+    @property
+    def tiktok(self) -> TikTok:
+        """TikTok operations using this client."""
+        return TikTok(request=self._request)
 
     async def user_by_username(self, username: str) -> records.User:
         """Full profile by username, in one request.

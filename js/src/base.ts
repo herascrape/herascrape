@@ -227,7 +227,9 @@ export class BaseClient {
 
   private buildUrl(path: string, params: Record<string, QueryValue>): string {
     const prefix =
-      path.startsWith("/system/") || path.startsWith("/tiktok_web/")
+      path.startsWith("/system/") ||
+      path.startsWith("/tiktok_web/") ||
+      path.startsWith("/tiktok/")
         ? ""
         : this.instagramPrefix;
     const url = new URL(this.baseUrl + prefix + path);

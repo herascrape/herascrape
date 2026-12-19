@@ -104,3 +104,20 @@ describe("Client", () => {
     expect(second).toEqual({ ...first, cursor: "c2" });
   });
 });
+
+it("keeps TikTok LIVE payloads and pagination independent of TikTok Web", async () => {
+  const script = new Script(
+    ok({ data: { id_str: "7721099719082035998" } }),
+    ok({ followers: [] }),
+  );
+  const api = client(script);
+  const room = await api.tiktok.getLivestream({ identifier: "creator" });
+  expect(room.data?.id_str).toBe("7721099719082035998");
+  await api.tiktok.getFollowers({
+    identifier: "creator",
+    pageToken: "abc+123=",
+    query: "sample",
+  });
+  expect(script.requests[0]?.pathname).toBe("/tiktok/users/creator/livestream");
+  expect(script.requests[1]?.searchParams.get("page_token")).toBe("abc+123=");
+});
